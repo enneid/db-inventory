@@ -133,3 +133,5 @@ dmypy.json
 node_modules/
 dist/
 public/config
+# Claude Code local settings
+.claude/settings.local.json

@@ -5,6 +5,6 @@ from app.schemes.department import Department, DepartmentBase
 from .__define_crud_router__ import __define_crud_router__
 
 class IndexParams(BaseModel):
-    code: typing.Optional[str]
+    code: typing.Optional[str] = None
 
 department_router = __define_crud_router__("departments", DepartmentsCruds, IndexParams, Department, DepartmentBase)

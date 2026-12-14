@@ -4,11 +4,12 @@ from app import schemes
 from app import models
 from app.models.resource import ResourceOperation
 from app.models.entry import Entry
+from app.models.department import Department
 from app.schemes import department
 from .base_cruds import BaseCruds
 
 
-class ResourceCruds(BaseCruds):
+class ResourceCruds(BaseCruds[models.Resource]):
     __model__ = models.Resource
     
     __create_scheme__ = schemes.ResourceBase
@@ -20,7 +21,7 @@ class ResourceCruds(BaseCruds):
     def current_user_id(self):
         return getattr(self.current_user, "id", None)   
 
-    def department(self):
+    def department(self) -> Department | None:
         return self.record.department
     
     def make_operation(self, operation: ResourceOperation, amount: int, message: str=''):

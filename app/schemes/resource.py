@@ -1,16 +1,16 @@
 import typing
+from pydantic import ConfigDict
 from .scheme_base import SchemeBase, TimestampScheme
 
 
 class ResourceBase(SchemeBase):
-    id: typing.Optional[int]
+    id: typing.Optional[int] = None
     code: str
     params: str
     amount: int
     department_id: int
 
 class Resource(ResourceBase, TimestampScheme):
-    department_code: typing.Optional[str]
+    department_code: typing.Optional[str] = None
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

@@ -1,7 +1,7 @@
 from .base_cruds import BaseCruds
 from .. import models, schemes
 
-class EntryCruds(BaseCruds):
+class EntryCruds(BaseCruds[models.Entry]):
     __model__ = models.Entry
     
     __create_scheme__ = schemes.Entry

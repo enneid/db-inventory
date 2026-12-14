@@ -1,24 +1,42 @@
 #!/usr/bin/env python
-import sys
-import glob
+"""Run a script from scripts/ in the project context.
+
+    python run                      # list available scripts
+    python run database/seed        # runs scripts/database/seed.py
+    python run some/script a b      # extra args land in the script's sys.argv[1:]
+"""
 import os
-import importlib.util
+import runpy
+import sys
+from pathlib import Path
 
-# print(sys.argv)
-# scripts = glob.glob(r'scripts/**.py')
-# print(scripts)
+ROOT = Path(__file__).resolve().parent
+SCRIPTS = ROOT / "scripts"
 
-# spec = importlib.util.spec_from_file_location()
-# foo = importlib.util.module_from_spec(spec)
-# spec.loader.exec_module(foo)
+# Scripts import `app` and read relative paths like config/seed.yml.
+os.chdir(ROOT)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
-from importlib.machinery import SourceFileLoader
-if(len(sys.argv)==1):
-    scripts = glob.glob(r'scripts/*.py')+glob.glob(r'scripts/*/*.py')
-    print("available scripts")
-    print(scripts)
-    exit()
+def available_scripts():
+    return sorted(
+        path.relative_to(SCRIPTS).with_suffix("").as_posix()
+        for path in SCRIPTS.rglob("*.py")
+        if "__pycache__" not in path.parts and not path.name.startswith("_")
+    )
 
-# imports the module from the given path
-module = SourceFileLoader("script", "scripts/"+sys.argv[1]+".py").load_module()
+
+if len(sys.argv) == 1:
+    print("available scripts:")
+    for name in available_scripts():
+        print("  " + name)
+    sys.exit()
+
+name = sys.argv[1].removesuffix(".py")
+script = SCRIPTS / f"{name}.py"
+if not script.is_file():
+    sys.exit(f"unknown script: {name}\nrun without arguments to list available scripts")
+
+sys.argv = [str(script), *sys.argv[2:]]
+runpy.run_path(str(script), run_name="__main__")

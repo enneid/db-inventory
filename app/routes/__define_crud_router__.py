@@ -5,13 +5,14 @@ from app.cruds.base_cruds import BaseCruds
 from app.models.user import User
 from app.schemes.scheme_base import SchemeBase
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.setup.database import db_session
 
 
 def current_user( db: Session = Depends(db_session)):
-    return db.query(User).filter(User.username == "ADMIN").first()
+    return db.scalar(select(User).where(User.username == "ADMIN"))
 
 
 def create_cruds_dependency(__cruds__: type[BaseCruds]):
@@ -39,12 +40,12 @@ def __define_crud_router__(name: str,
     if("index" not in exclude):
         @router.get("/", response_model=typing.List[__record_scheme__] )
         def get_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int =100, offset: int=0, params = Depends(__index_params__)):
-            return cruds.get_records(limit=limit, offset=offset, **params.dict() )
+            return cruds.get_records(limit=limit, offset=offset, **params.model_dump() )
 
     if("count" not in exclude):
         @router.get("/count")
-        def get_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int =100, offset: int=0, params = Depends(__index_params__)):
-                return cruds.count_records(limit=limit, offset=offset, **params.dict() )           
+        def count_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int =100, offset: int=0, params = Depends(__index_params__)):
+                return cruds.count_records(limit=limit, offset=offset, **params.model_dump() )           
 
     if("create" not in exclude):
         @router.post("/")

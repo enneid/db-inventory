@@ -6,7 +6,7 @@ from .. import models, schemes
 
 
 
-class UserCruds(BaseCruds):
+class UserCruds(BaseCruds[models.User]):
     __model__ = models.User
     
     __create_scheme__ = schemes.UserCreate

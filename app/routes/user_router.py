@@ -5,10 +5,10 @@ from app.cruds.user_cruds import UserCruds
 from .__define_crud_router__ import __define_crud_router__
 
 class IndexParams(BaseModel):
-    role: typing.Optional[str]
-    department: typing.Optional[str]
-    department_id: typing.Optional[str]
-    username: typing.Optional[str]
+    role: typing.Optional[str] = None
+    department: typing.Optional[str] = None
+    department_id: typing.Optional[str] = None
+    username: typing.Optional[str] = None
 
 
 user_router = __define_crud_router__("users", UserCruds, IndexParams, User, UserCreate)

@@ -1,6 +1,11 @@
-from sqlalchemy import Column, DateTime, Integer
+from sqlalchemy.orm import Mapped, mapped_column
 import datetime
 from ..setup.database import Base
+
+
+def utcnow() -> datetime.datetime:
+    # naive UTC, like the deprecated datetime.utcnow(); the columns are TIMESTAMP WITHOUT TIME ZONE
+    return datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
 
 class AppModel(Base):
     __abstract__ = True
@@ -21,9 +26,9 @@ class AppModel(Base):
         for key, value in hash.items():
            setattr(self, key, value)
 
-    id = Column(Integer, primary_key=True, index=True)
-    created_at = Column(DateTime, index=True, default=datetime.datetime.utcnow)
-    updated_at = Column(DateTime, index=True, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(index=True, default=utcnow)
+    updated_at: Mapped[datetime.datetime] = mapped_column(index=True, default=utcnow, onupdate=utcnow)
         
     __compute_fields__ = []
 

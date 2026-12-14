@@ -7,11 +7,11 @@ from app.cruds import ResourceCruds
 from .__define_crud_router__ import __define_crud_router__, create_cruds_dependency
 
 class IndexParams(BaseModel):
-    department: typing.Optional[str]
+    department: typing.Optional[str] = None
 
 class ResourceOperationParms(BaseModel):
     amount: int
-    message: typing.Optional[str]
+    message: typing.Optional[str] = None
 
 cruds_dependency = create_cruds_dependency(ResourceCruds)
 resource_router = __define_crud_router__("resources", ResourceCruds, IndexParams, Resource, ResourceBase, exclude=["create" "update", "delete"], cruds_dependecy=cruds_dependency)

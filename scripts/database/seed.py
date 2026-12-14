@@ -1,4 +1,5 @@
 from pyaml_env import parse_config
+from sqlalchemy import select
 import app.setup.base
 from app.setup.database import SessionLocal
 import app.schemes
@@ -12,13 +13,10 @@ with SessionLocal.begin() as db:
         model = app.models.Department(**department)
         db.add(model)
     db.flush()   
-    administration_id = db.query(app.models.Department.id).filter(app.models.Department.code == "AD").scalar()
+    administration_id = db.scalar(select(app.models.Department.id).where(app.models.Department.code == "AD"))
     
     password =  create_hash("admin")
     user = app.models.User(username='admin', encrypted_password=password, department_id=administration_id, role="admin")
     db.add(user)
-    db.flush()
-    #need to have commit on end
-    db.commit()
-    db.close()
+    # SessionLocal.begin() commits and closes on exit
      
