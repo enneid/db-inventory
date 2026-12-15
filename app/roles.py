@@ -30,7 +30,6 @@ class DepartmentUserRole(SupervisorRole):
         return user.role == "USER" and self.check_department(user, department_id)
       
 
-
 class BaseRole(DepartmentUserRole):
     def check_role(self, user: User, department_id: int | None = None) -> bool:
         return True

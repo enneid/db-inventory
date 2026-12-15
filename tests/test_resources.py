@@ -96,7 +96,7 @@ def test_create_unknown_department(cruds):
         cruds.create(schemes.ResourceCreate(amount=1, department_id=999999, params=CEDAR_2X4))
 
 
-# --- ResourceCruds: odczyt ------------------------------------------------
+# --- ResourceCruds: reading -----------------------------------------------
 
 def test_get_and_count_records(cruds, department):
     before = cruds.count_records()
@@ -116,7 +116,7 @@ def test_find_missing_record(db):
         ResourceCruds(db, record_id=999999).record
 
 
-# --- ResourceCruds: operacje na stanie ------------------------------------
+# --- ResourceCruds: stock operations --------------------------------------
 
 @pytest.fixture
 def resource(cruds, department) -> Resource:
@@ -131,7 +131,7 @@ def test_push_increases_amount(db, resource):
     assert operate(db, resource, ResourceOperation.PUSH, 3).amount == 8
 
 
-@pytest.mark.xfail(strict=True, reason="POP dodaje amount zamiast odejmować (_change_amount)")
+@pytest.mark.xfail(strict=True, reason="POP adds the amount instead of subtracting it (_change_amount)")
 def test_pop_decreases_amount(db, resource):
     assert operate(db, resource, ResourceOperation.POP, 3).amount == 2
 
@@ -184,7 +184,7 @@ def test_http_create(admin, db, department):
     assert resource_id(db) is not None
 
 
-@pytest.mark.xfail(strict=True, reason="POST / nie ma response_model i zwraca {}")
+@pytest.mark.xfail(strict=True, reason="POST / has no response_model and returns {}")
 def test_http_create_returns_resource(admin, department):
     assert post_resource(admin, department).json()["code"] == "TST/SW/CEDAR/2X4"
 
@@ -206,7 +206,7 @@ def test_http_get(admin, db, department):
     assert response.json()["amount"] == 5
 
 
-@pytest.mark.xfail(strict=True, reason="LookupError nie jest mapowany na 404 (leci 500)")
+@pytest.mark.xfail(strict=True, reason="LookupError is not mapped to 404")
 def test_http_get_missing(admin):
     assert admin.get("/resources/999999").status_code == 404
 
@@ -219,7 +219,7 @@ def test_http_index_and_count(admin, db, department):
     assert "TST/SW/CEDAR/2X4" in [r["code"] for r in admin.get("/resources/").json()]
 
 
-@pytest.mark.xfail(strict=True, reason='ścieżki operacji to "/${id}/push" zamiast "/{id}/push"')
+@pytest.mark.xfail(strict=True, reason='operation paths are "/${id}/push" instead of "/{id}/push"')
 @pytest.mark.parametrize("operation, expected", [("push", 8), ("pop", 2), ("set", 3)])
 def test_http_operations(admin, db, department, operation, expected):
     post_resource(admin, department)

@@ -19,7 +19,8 @@ def create_cruds_dependency(__cruds__: type[BaseCruds]):
     return func 
 
 def no_department() -> int | None:
-    return None   
+    return None
+
 
 def require_guard(role: type[Role], source=no_department):
     def guard(user: User = Depends(get_current_user),
@@ -32,7 +33,9 @@ def __guard_for(action: str, roles: dict[str, tuple(type[Role], callable)]):
     role, source = roles.get(action) or roles.get("default") or (AdminRole, no_department)
     return require_guard(role, source)
      
-     
+
+
+
      
 
 def __define_crud_router__(name: str, 

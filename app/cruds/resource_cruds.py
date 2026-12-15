@@ -1,11 +1,13 @@
 
 from sqlalchemy.orm import Session
+from sqlalchemy import Select
 from app import schemes
 from app import models
 from app.models.resource import ResourceOperation
 from app.models.entry import Entry
 from app.models.department import Department
 from app.services.resource_setup import InvalidResourceParam, ResourceSetup
+
 from .base_cruds import BaseCruds
 
 
@@ -50,7 +52,13 @@ class ResourceCruds(BaseCruds[models.Resource]):
         self.db.refresh(model)
         self._create_entry(ResourceOperation.SET, params.amount, "initial", model)
         self.push_changes(commit)
-        return model     
+        return model
+
+    def filter_query(self, query: Select, department_id: int|None = None, **params):
+        query = super().filter_query(query,  **params)     
+        if department_id is not None: return query.where(self.__model__.department_id == department_id)
+        else:  return query
+    
 
     
     def make_operation(self, operation: ResourceOperation, amount: int, message: str=''):

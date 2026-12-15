@@ -1,18 +1,16 @@
-import re
-
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api import app
 from app.authentication import get_current_user
 from app.errors import register_error_handlers
+from app.models import Department, Resource
 from app.roles import AdminRole, SupervisorRole, DepartmentUserRole, BaseRole
 from app.routes.__define_crud_router__ import require_guard, no_department, __guard_for
 from tests.conftest import make_user
 
 
-# --- require_guard na małej aplikacji: rola x user x department_id ---------
+# --- require_guard on a minimal app: role x user x department_id -----------
 
 def department_from_query(department_id: int | None = None) -> int | None:
     return department_id
@@ -35,7 +33,7 @@ USER_1 = ("USER", 1)
 GUEST = ("GUEST", 1)
 
 CASES = [
-    # role,              user,    department_id z requestu, dozwolone
+    # role,              user,    requested department_id, allowed
     (AdminRole,          ADMIN,   None, True),
     (AdminRole,          SUPER_1, 1,    False),
     (AdminRole,          USER_1,  1,    False),
@@ -69,11 +67,11 @@ def test_require_guard(role, user, department_id, allowed):
     assert response.status_code == (200 if allowed else 403)
 
 
-# --- __guard_for: wybór roli i źródła z mapy ------------------------------
+# --- __guard_for: picking the role and source from the map ----------------
 
 @pytest.fixture
 def guard_calls(monkeypatch):
-    """Zamiast budować guarda zapisuje, z jaką rolą i źródłem wywołano require_guard."""
+    """Make require_guard return the (role, source) it was called with instead of a guard."""
     import app.routes.__define_crud_router__ as module
     monkeypatch.setattr(module, "require_guard", lambda role, source=no_department: (role, source))
 
@@ -92,29 +90,129 @@ def test_guard_for_without_default_is_admin(guard_calls):
     assert __guard_for("delete", {}) == (AdminRole, no_department)
 
 
-# --- prawdziwa aplikacja: trasy z __define_crud_router__ ------------------
+# --- real app: admin-only CRUD routes -------------------------------------
 
-CRUD_ENDPOINTS = {"get_items", "count_items", "create_item", "read_item", "delete_item", "update_item"}
+# /resources has its own roles and is tested separately below.
+CRUD_ROUTES = [
+    ("GET",    "/users/"),
+    ("GET",    "/users/count"),
+    ("POST",   "/users/"),
+    ("GET",    "/users/1"),
+    ("PUT",    "/users/1"),
+    ("DELETE", "/users/1"),
 
-CRUD_ROUTES = sorted(
-    (method.upper(), path)
-    for path, operations in app.openapi()["paths"].items()
-    for method, operation in operations.items()
-    if operation["operationId"].startswith(tuple(CRUD_ENDPOINTS))
-    and re.fullmatch(r"/\w+/(count|\{id\})?", path)  # tylko ścieżki z __define_crud_router__
-)
+    ("GET",    "/departments/"),
+    ("GET",    "/departments/count"),
+    ("POST",   "/departments/"),
+    ("GET",    "/departments/1"),
+    ("PUT",    "/departments/1"),
+    ("DELETE", "/departments/1"),
+
+    ("GET",    "/entries/"),
+    ("GET",    "/entries/count"),
+    ("POST",   "/entries/"),
+    ("GET",    "/entries/1"),
+    ("PUT",    "/entries/1"),
+    ("DELETE", "/entries/1"),
+]
 
 
 @pytest.mark.parametrize("method, path", CRUD_ROUTES)
 @pytest.mark.parametrize("user", [SUPER_1, USER_1, GUEST])
 def test_crud_routes_deny_non_admin(login_as, user, method, path):
     client = login_as(*user)
-    response = client.request(method, path.replace("{id}", "1"))
+    print(path)
+    response = client.request(method, path)
     assert response.status_code == 403
 
 
 @pytest.mark.parametrize("method, path", [("GET", "/departments/"), ("GET", "/users/")])
 def test_crud_routes_allow_admin(login_as, method, path):
-    """Czyta z bazy (tylko odczyt) – wymaga działającego PostgreSQL."""
+    """Reads from the database (read-only), so it needs a running PostgreSQL."""
     client = login_as(*ADMIN)
     assert client.request(method, path).status_code == 200
+
+
+# --- real app: /resources, access depends on the department ---------------
+
+@pytest.fixture
+def own(db) -> Department:
+    return add_department(db, "OWN")
+
+
+@pytest.fixture
+def foreign(db) -> Department:
+    return add_department(db, "FOR")
+
+
+def add_department(db, code: str) -> Department:
+    """Add a department with one parameterless type and one resource."""
+    definitions = {"types": [{"code": "GL", "name": "glue", "required": []}], "parameters": {}}
+    department = Department(name=f"test {code}", code=code, jsondata={"definitions": definitions})
+    db.add(department)
+    db.flush()
+    db.add(Resource(code=f"{code}/TEST", params="TYPE#TEST", department_id=department.id, amount=5))
+    db.flush()
+    return department
+
+
+def resource_of(db, department: Department) -> Resource:
+    return db.query(Resource).filter_by(department_id=department.id).one()
+
+
+# role, status in own department, status in a foreign department
+MEMBER_ACCESS = [
+    ("ADMIN",      200, 200),
+    ("SUPERVISOR", 200, 403),
+    ("USER",       200, 403),
+    ("GUEST",      403, 403),
+]
+SUPERVISOR_ACCESS = [
+    ("ADMIN",      200, 200),
+    ("SUPERVISOR", 200, 403),
+    ("USER",       403, 403),
+    ("GUEST",      403, 403),
+]
+
+
+@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+def test_resource_get(login_as, db, own, foreign, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    assert client.get(f"/resources/{resource_of(db, own).id}").status_code == own_status
+    assert client.get(f"/resources/{resource_of(db, foreign).id}").status_code == foreign_status
+
+
+@pytest.mark.parametrize("path", ["/resources/", "/resources/count"])
+@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+def test_resource_index_and_count(login_as, own, foreign, path, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    assert client.get(path, params={"department_id": own.id}).status_code == own_status
+    assert client.get(path, params={"department_id": foreign.id}).status_code == foreign_status
+
+
+@pytest.mark.parametrize("role, status", [("ADMIN", 200), ("SUPERVISOR", 403), ("USER", 403), ("GUEST", 403)])
+def test_resource_index_without_department(login_as, own, role, status):
+    assert login_as(role, own.id).get("/resources/").status_code == status
+
+
+def test_resource_index_lists_only_requested_department(login_as, own, foreign):
+    response = login_as("USER", own.id).get("/resources/", params={"department_id": own.id})
+    assert {resource["department_id"] for resource in response.json()} == {own.id}
+
+
+@pytest.mark.parametrize("role, own_status, foreign_status", SUPERVISOR_ACCESS)
+def test_resource_create(login_as, own, foreign, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    for department, status in [(own, own_status), (foreign, foreign_status)]:
+        params = {"amount": 1, "department_id": department.id}
+        assert client.post("/resources/", params=params, json={"type": "glue"}).status_code == status
+
+
+@pytest.mark.parametrize("operation", ["push", "pop", "set"])
+@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+def test_resource_operations(login_as, db, own, foreign, operation, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    for department, status in [(own, own_status), (foreign, foreign_status)]:
+        # The "$" is part of the path as the router declares it now ("/${id}/push").
+        path = f"/resources/${resource_of(db, department).id}/{operation}"
+        assert client.put(path, params={"amount": 1}).status_code == status

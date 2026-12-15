@@ -17,7 +17,7 @@ def login_as():
     def _login_as(role: str, department_id: int | None = None) -> TestClient:
         user = make_user(role, department_id)
         app.dependency_overrides[get_current_user] = lambda: user
-        return TestClient(app, raise_server_exceptions=False)
+        return TestClient(app, raise_server_exceptions=True)
 
     yield _login_as
     app.dependency_overrides.clear()

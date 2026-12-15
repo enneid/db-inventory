@@ -4,28 +4,44 @@ from pydantic import BaseModel
 from app.models.resource import ResourceOperation
 from app.schemes.resource import Resource, ResourceBase, ResourceCreate
 from app.cruds import ResourceCruds
-from .__define_crud_router__ import __define_crud_router__, create_cruds_dependency
+from app.roles import DepartmentUserRole, SupervisorRole, AdminRole
+from .__define_crud_router__ import __define_crud_router__, create_cruds_dependency, require_guard
 
 class IndexParams(BaseModel):
-    department: typing.Optional[str] = None
+    department_id: int | None = None
 
 class ResourceOperationParms(BaseModel):
     amount: int
     message: typing.Optional[str] = None
 
 cruds_dependency = create_cruds_dependency(ResourceCruds)
-resource_router = __define_crud_router__("resources", ResourceCruds, IndexParams, Resource, ResourceCreate, exclude=[ "update", "delete"], cruds_dependecy=cruds_dependency)
+
+def resource_department(cruds = Depends(cruds_dependency)) -> int | None:
+    return cruds.record.department_id
+
+def param_department_id(department_id: int | None = None):
+    return department_id
 
 
-@resource_router.put("/${id}/push", response_model=Resource)
+guards = {
+    "default": (DepartmentUserRole, resource_department),
+    "index": (DepartmentUserRole, param_department_id),
+    "create": (SupervisorRole, param_department_id) 
+}
+action_guard =require_guard(DepartmentUserRole, resource_department)
+
+resource_router = __define_crud_router__("resources", ResourceCruds, IndexParams, Resource, ResourceCreate, exclude=[ "update", "delete"], roles=guards, cruds_dependecy=cruds_dependency)
+
+
+@resource_router.put("/${id}/push", response_model=Resource, dependencies=[action_guard])
 def push_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
     return cruds.make_operation(ResourceOperation.PUSH, params.amount, message=params.message)
   
 
-@resource_router.put("/${id}/pop", response_model=Resource)
+@resource_router.put("/${id}/pop", response_model=Resource, dependencies=[action_guard])
 def create_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
     return cruds.make_operation(ResourceOperation.POP, params.amount, message=params.message)
 
-@resource_router.put("/${id}/set", response_model=Resource)
+@resource_router.put("/${id}/set", response_model=Resource, dependencies=[action_guard])
 def create_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
     return cruds.make_operation(ResourceOperation.SET, params.amount, message=params.message)
