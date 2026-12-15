@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from . import cruds, models, schemes
 from app.setup.fastapi import app, db_session
 from app.routes import department_router, entry_router, resource_router, user_router
-# from app.authorization import *
+from app.authentication import auth_router
+from app.errors import register_error_handlers
 
 
 # origins = [
@@ -54,6 +55,9 @@ def read_root() -> dict:
 
   
 
+register_error_handlers(app)
+
+app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(department_router)
 app.include_router(resource_router)

@@ -11,3 +11,5 @@ database["DATABASE_URL"] = database['ENGINE']+\
 logger = config.pop('logger')
 debug =config["debug"]
 auto_console = config["auto_console"]
+secret_keys = config["secret_keys"]
+auth = config["auth"]

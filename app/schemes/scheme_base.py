@@ -2,6 +2,7 @@ from datetime import datetime
 import typing
 from pydantic import BaseModel, computed_field
 
+
 class SchemeBase(BaseModel):
     pass
 

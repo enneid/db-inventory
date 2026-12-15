@@ -5,7 +5,7 @@ from app import models
 from app.models.resource import ResourceOperation
 from app.models.entry import Entry
 from app.models.department import Department
-from app.schemes import department
+from app.services.resource_setup import InvalidResourceParam, ResourceSetup
 from .base_cruds import BaseCruds
 
 
@@ -14,6 +14,7 @@ class ResourceCruds(BaseCruds[models.Resource]):
     
     __create_scheme__ = schemes.ResourceCreate
     __change_scheme__ = schemes.Resource
+    __department: Department | None = None
 
     def current_username(self):
         return getattr(self.current_user, "username", "anonymous")
@@ -21,8 +22,36 @@ class ResourceCruds(BaseCruds[models.Resource]):
     def current_user_id(self):
         return getattr(self.current_user, "id", None)   
 
-    def get_department(self) -> Department | None:
-        return self.record.department
+    @property
+    def department(self) -> Department | None:
+        return self.__department or self.record.department
+
+    @department.setter
+    def department(self, department: Department):
+        self.__department = department
+
+    def prepare_create(self, params: schemes.ResourceCreate):
+        model = self.__model__() 
+        department = self.db.get(Department, params.department_id)
+        if department is None: raise InvalidResourceParam(f"department {params.department_id} not found")
+        self.department = department
+        model.department = department
+        setup = ResourceSetup(department, model)
+        type =setup.determine_type(params.params)
+        setup.validate_params(type, params.params)
+        setup.prepare_resource(type, params.params)
+        model.amount = params.amount
+        return model
+
+    def create(self, params: schemes.ResourceCreate, commit: bool | None = True) -> models.Resource:
+        model = self.prepare_create(params)
+        self.db.add(model)
+        self.push_changes(False)
+        self.db.refresh(model)
+        self._create_entry(ResourceOperation.SET, params.amount, "initial", model)
+        self.push_changes(commit)
+        return model     
+
     
     def make_operation(self, operation: ResourceOperation, amount: int, message: str=''):
         message = (message or '').strip()
@@ -39,10 +68,10 @@ class ResourceCruds(BaseCruds[models.Resource]):
                 raise Exception("remove not supported")
             case  ResourceOperation.REPORT:
                 if(message == ""): 
-                    message =f"Resource {self.record.code} from {self.get_department().name} has been reported error by {username} with amount {amount}"
+                    message =f"Resource {self.record.code} from {self.department.name} has been reported error by {username} with amount {amount}"
                 amount = 0            
         if(message == ""): 
-            message =f"Resource {self.record.code} from {self.get_department().name} has been {operation.value.lower()}ed by {username} with amount {amount}"
+            message =f"Resource {self.record.code} from {self.department.name} has been {operation.value.lower()}ed by {username} with amount {amount}"
 
         self._change_amount(amount, relative)
         self._create_entry(operation, amount, message)
@@ -58,11 +87,12 @@ class ResourceCruds(BaseCruds[models.Resource]):
         else:
            self.record.amount = variable
 
-    def _create_entry(self, operation: ResourceOperation, amount, message):
-        dep =  self.department()
+    def _create_entry(self, operation: ResourceOperation, amount, message, resource: models.Resource | None = None):
+        dep =  self.department
+        resource = resource or self.record
         entry = Entry(operation=operation.value, 
-            resource_id= self.record.id, 
-            resource_code= self.record.code, 
+            resource_id= resource.id, 
+            resource_code= resource.code, 
             department_id= dep.id, 
             department_code= dep.code,
             user_id= self.current_user_id(),

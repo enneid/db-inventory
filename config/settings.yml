@@ -9,6 +9,8 @@ database:
   PORT: !ENV ${DB_INVENTORY_DATABASE_PORT:5432}
 secret_keys: 
   secret: !ENV ${DB_INVENTORY_SECRET_KEY:db_secret}
+auth:
+  token_expire_minutes: !ENV ${DB_INVENTORY_TOKEN_EXPIRE_MINUTES:60}
 logger:
   filename: logs/log.log
   filelevel: DEBUG

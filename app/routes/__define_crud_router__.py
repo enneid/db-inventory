@@ -1,24 +1,27 @@
 import typing
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from app.authentication import get_current_user
 from app.cruds.base_cruds import BaseCruds
 from app.models.user import User
 from app.schemes.scheme_base import SchemeBase
+from app.roles import Role, AdminRole
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.setup.database import db_session
 
 
-def current_user( db: Session = Depends(db_session)):
-    return db.scalar(select(User).where(User.username == "ADMIN"))
-
-
 def create_cruds_dependency(__cruds__: type[BaseCruds]):
-    def func(id: int = None, db: Session = Depends(db_session), current_user: User = Depends(current_user) ): 
+    def func(id: int = None, db: Session = Depends(db_session), current_user: User = Depends(get_current_user) ): 
         return __cruds__(db, record_id=id, current_user=current_user)
     return func 
+
+def auth(user: User, departmen_id: int | None, action: str, roles: dict[str, type[Role]]):
+     role: type[Role] = dict.get(action) or dict.get("default") or AdminRole
+     role().auth(user, department_id)
+     
+     
 
 def __define_crud_router__(name: str, 
                            __cruds__: type[BaseCruds],
@@ -26,6 +29,7 @@ def __define_crud_router__(name: str,
                            __record_scheme__: SchemeBase,
                            __create_scheme__: SchemeBase,
                            cruds_dependecy = None,
+                           roles: dict[str, type[Role]] = {"default":AdminRole},
                            exclude: typing.List[str]=[]
                            ):
     cruds_dependecy = cruds_dependecy or create_cruds_dependency(__cruds__)    

@@ -32,7 +32,3 @@ class Resource(AppModel):
     @validates('code', 'params')
     def convert_upper(self, key, value):
         return value.upper()
-
-    class Meta:
-        pass    
-     

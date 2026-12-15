@@ -1,6 +1,12 @@
 from app.models.department import Department
 from app.models.resource import Resource
 from app.schemes import ResourceParam, ResourceType
+from app.errors import AppError
+from fastapi import status
+
+class InvalidResourceParam(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
 class ResourceSetup:
     department: Department
     resource: Resource
@@ -10,7 +16,11 @@ class ResourceSetup:
         self.department = department
         self.resource = resource
 
-
+    def determine_type(self, params: dict[str, str]) -> ResourceType:
+        if(params.get('type') is None): raise InvalidResourceParam("type is required")
+        type = self.department.types().get(params['type'])
+        if(type is None): raise InvalidResourceParam(f"invalid type {params['type']}")
+        return type
 
     def prepare_resource(self, type: ResourceType,  params: dict[str, str]):
         parts = []
@@ -23,12 +33,7 @@ class ResourceSetup:
 
         
 
-    def validate_params(self, params: dict[str, str]):
-        if params.get('type') is None:
-            raise Exception("type is required")
-        type = self.department.types().get(params['type'])
-        if(type is None):
-            raise Exception(f"invalid type {params['type']}")   
+    def validate_params(self, type: ResourceType, params: dict[str, str]):   
         dparams =self.department.params()
         errors = []
 
@@ -54,6 +59,6 @@ class ResourceSetup:
         if len(remain) > 0:
             errors.append(f"{', '.join(sorted(remain))} not allowed")
         if(len(errors) >0):
-            raise Exception(errors)
+            raise InvalidResourceParam(errors)
 
               

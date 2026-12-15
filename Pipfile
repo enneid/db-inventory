@@ -16,6 +16,7 @@ python-box = "*"
 uvicorn = "*"
 bcrypt = "*"
 cryptography = "*"
+python-multipart = "*"
 
 [dev-packages]
 

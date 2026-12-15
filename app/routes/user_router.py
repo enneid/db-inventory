@@ -1,8 +1,9 @@
 import typing
+from fastapi import Depends
 from pydantic import BaseModel
-from app.schemes.user import User, UserCreate
+from app.schemes.user import User, UserCreate, UserPasswordChange
 from app.cruds.user_cruds import UserCruds
-from .__define_crud_router__ import __define_crud_router__
+from .__define_crud_router__ import __define_crud_router__, create_cruds_dependency
 
 class IndexParams(BaseModel):
     role: typing.Optional[str] = None
@@ -11,8 +12,10 @@ class IndexParams(BaseModel):
     username: typing.Optional[str] = None
 
 
-user_router = __define_crud_router__("users", UserCruds, IndexParams, User, UserCreate)
+cruds_dependency = create_cruds_dependency(UserCruds)
+user_router = __define_crud_router__("users", UserCruds, IndexParams, User, UserCreate, cruds_dependecy=cruds_dependency)
 
 @user_router.put("/{id}/change_password")
-def update_item():
-    pass
+def change_password(params: UserPasswordChange, cruds: UserCruds = Depends(cruds_dependency)):
+    cruds.change_password(params)
+    return {"status": "success"}
