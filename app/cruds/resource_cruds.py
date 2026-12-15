@@ -12,7 +12,7 @@ from .base_cruds import BaseCruds
 class ResourceCruds(BaseCruds[models.Resource]):
     __model__ = models.Resource
     
-    __create_scheme__ = schemes.ResourceBase
+    __create_scheme__ = schemes.ResourceCreate
     __change_scheme__ = schemes.Resource
 
     def current_username(self):
@@ -21,7 +21,7 @@ class ResourceCruds(BaseCruds[models.Resource]):
     def current_user_id(self):
         return getattr(self.current_user, "id", None)   
 
-    def department(self) -> Department | None:
+    def get_department(self) -> Department | None:
         return self.record.department
     
     def make_operation(self, operation: ResourceOperation, amount: int, message: str=''):
@@ -39,10 +39,10 @@ class ResourceCruds(BaseCruds[models.Resource]):
                 raise Exception("remove not supported")
             case  ResourceOperation.REPORT:
                 if(message == ""): 
-                    message =f"Resource {self.record.code} from {self.department().name} has been reported error by {username} with amount {amount}"
+                    message =f"Resource {self.record.code} from {self.get_department().name} has been reported error by {username} with amount {amount}"
                 amount = 0            
         if(message == ""): 
-            message =f"Resource {self.record.code} from {self.department().name} has been {operation.value.lower()}ed by {username} with amount {amount}"
+            message =f"Resource {self.record.code} from {self.get_department().name} has been {operation.value.lower()}ed by {username} with amount {amount}"
 
         self._change_amount(amount, relative)
         self._create_entry(operation, amount, message)

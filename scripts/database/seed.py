@@ -9,7 +9,7 @@ from app.libs.crypto import create_hash
 config = parse_config('config/seed.yml', raise_if_na=True)
 inventory = config["inventory"]
 with SessionLocal.begin() as db:
-    for department in inventory["departments"]:    
+    for department in inventory["departments"]:
         model = app.models.Department(**department)
         db.add(model)
     db.flush()   

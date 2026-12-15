@@ -4,48 +4,45 @@ inventory:
       code: AD
     - name: carpentry
       code: CA
+      # validated by app.schemes.DepartmentDefinitions
       definitions:
-        type:
-          prefix: "" 
-          simple: false
-          compute: true
-          values:
-            - name: softwood
-              value: SW
-              description: "Soft Wood"
-              required: [species, woodsize]
-              unit: "cm"
-              minimalunit: 100
-            - name: hardwood
-              value: HW
-              description: "Hard Wood"
-              required: [species, hardwoodsize]
-              unit: "cm"
-              minimalunit: 100
-            - name: tool
-              value: T
-              description: "Tool"
-              disposable: false
-              required: [toolsubtype]
-            - name: glue
-              value: GL    
-        spicies: 
-          prefix: ""
-          values: [cider, beech]         
-        woodsize:
-          strict: true
-          maxvaluelength: 3
-          prefix: DIM
-          description: "Sizes puted as thickness and width"
-          values: ["2X4", "3X2"]
-        hardwoodsize:
-          prefix: DIM
-          strict: false
-          maxvaluelength: 3
-          description: "Sizes puted as thickness and width"
-          values: ["2X4", "3X2"]
-          disabledvalues: [] 
-        toolsubtype:
-          strict: false
-          maxvaluelength: 10
-          simple: false          
+        # A resource's type decides which parameters it has (`required`, in
+        # params-string order). Params string: "<type> <prefix+value> ...",
+        # e.g. "SW CEDAR DIM2X4".
+        types:
+          - code: SW
+            name: softwood
+            description: "Soft Wood"
+            required: [species, woodsize]
+            unit: "cm"
+            minimalunit: 100
+          - code: HW
+            name: hardwood
+            description: "Hard Wood"
+            required: [species, hardwoodsize]
+            unit: "cm"
+            minimalunit: 100
+          - code: T
+            name: tool
+            description: "Tool"
+            disposable: false
+            required: [toolsubtype]
+          - code: GL
+            name: glue
+        parameters:
+          species:
+            values: [CEDAR, BEECH]
+          woodsize:
+            strict: true
+            maxvaluelength: 3
+            description: "Sizes puted as thickness and width"
+            values: ["2X4", "3X2"]
+          hardwoodsize:
+            strict: false
+            maxvaluelength: 3
+            description: "Sizes puted as thickness and width"
+            values: ["2X4", "3X2"]
+            disabledvalues: []
+          toolsubtype:
+            strict: false
+            maxvaluelength: 10

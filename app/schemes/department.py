@@ -1,11 +1,10 @@
 
-from datetime import  datetime
 import typing
 
-from pydantic import ConfigDict
+from pydantic import ConfigDict, model_validator
 from .scheme_base import SchemeBase,TimestampScheme
 
-  
+
 class DepartmentBase(SchemeBase):
     id: typing.Optional[int] = None
     name: str

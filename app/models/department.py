@@ -6,7 +6,9 @@ from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, validates
 from sqlalchemy.sql import func
 
-from app import descriptors
+
+
+from app import descriptors, schemes
 from .app_model import AppModel
 
 class Department(AppModel):
@@ -26,5 +28,11 @@ class Department(AppModel):
         
     definitions: Dict = descriptors.DictDeepField(dictfield="jsondata")
 
-    class Meta:
-        pass
+    def types(self) -> dict[str, schemes.ResourceType]:
+        definitions = self.definitions or {}
+        types = [schemes.ResourceType.model_validate(t) for t in definitions.get('types', [])]
+        return {t.name: t for t in types}
+
+    def params(self) -> dict[str, schemes.ResourceParam]:
+        definitions = self.definitions or {}
+        return {k: schemes.ResourceParam.model_validate(t) for k, t in definitions.get('parameters', {}).items()}

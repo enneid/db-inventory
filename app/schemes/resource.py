@@ -10,6 +10,12 @@ class ResourceBase(SchemeBase):
     amount: int
     department_id: int
 
+class ResourceCreate(SchemeBase):
+    amount: int
+    department_id: int
+    params: typing.Dict[str, str]
+        
+
 class Resource(ResourceBase, TimestampScheme):
     department_code: typing.Optional[str] = None
 
