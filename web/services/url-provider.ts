@@ -3,8 +3,8 @@ import {  singleton } from "tsyringe";
 import { ActionTemplates, ApiModuleConfig, ApiResourceConfig, ApiRootConfig } from './app-config';
 import { ConfigService } from './config-service';
 import { difference, extend, isNumber, isString, keys, omit } from "lodash";
-import { EvalTemplateWithDependencies } from "../libs/templates";
-import { EvalSimpleValues } from "../libs/utils";
+import { EvalTemplateWithDependencies } from "app-libs/templates";
+import { EvalSimpleValues } from "app-libs/utils";
 
 
 export type UriPath = string|{module: string, resource: string, action: string}

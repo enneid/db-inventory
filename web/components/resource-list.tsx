@@ -1,7 +1,7 @@
 import { ComponentType } from "react";
 import { Spinner, Table, Text } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
-import { Id } from "../services/cruds/crud-base";
+import { Id } from "app-services/cruds/crud-base";
 import { useCrud } from "./crud-scope";
 import { ErrorMessage } from "./error-message";
 
@@ -9,10 +9,12 @@ interface ResourceListProps<T> {
   // both render a whole Table.Row
   header: ComponentType
   row: ComponentType<{ record: T }>
+  // filters of the index
+  params?: Record<string, unknown>
 }
 
-function useResourceList<T extends { id: Id }>() {
-  const { data: records = [], isPending, isLoadingError, error, refetch } = useCrud<T>().useIndex()
+function useResourceList<T extends { id: Id }>(params?: Record<string, unknown>) {
+  const { data: records = [], isPending, isLoadingError, error, refetch } = useCrud<T>().useIndex(params)
   return {
     records,
     isPending,
@@ -23,8 +25,8 @@ function useResourceList<T extends { id: Id }>() {
 }
 
 // List of the records of the current CrudScope
-export function ResourceList<T extends { id: Id }>({ header: Header, row: Row }: ResourceListProps<T>) {
-  const { records, isPending, error, retry } = useResourceList<T>()
+export function ResourceList<T extends { id: Id }>({ header: Header, row: Row, params }: ResourceListProps<T>) {
+  const { records, isPending, error, retry } = useResourceList<T>(params)
 
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the list</Trans></ErrorMessage>

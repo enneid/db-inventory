@@ -1,4 +1,4 @@
-import { DeepPath, DeepPathValue } from "../libs/deep-value";
+import { DeepPath, DeepPathValue } from "app-libs/deep-value";
 
 // Shape of config/web_config.yml, served to the client as /config/config.json.
 
@@ -44,14 +44,24 @@ export interface ApiModuleConfig extends CrudOverrides {
 export interface ApiConfig extends ActionTemplates {
     root: ApiRootConfig
     admin: ApiModuleConfig & {
-        departments: ApiResourceConfig
+        departments: ApiResourceConfig & {
+            definitions_path: string
+            definitions_method: HttpMethod
+        }
         users: ApiResourceConfig & {
             change_password_path: string
             change_password_method: HttpMethod
         }
     }
     client: ApiModuleConfig & {
-        resources: ApiResourceConfig
+        resources: ApiResourceConfig & {
+            push_path: string
+            push_method: HttpMethod
+            pop_path: string
+            pop_method: HttpMethod
+            set_path: string
+            set_method: HttpMethod
+        }
     }
 }
 

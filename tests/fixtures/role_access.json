@@ -1,0 +1,43 @@
+{
+  "roles": [
+    {"role": "admin", "user": ["ADMIN", null], "department_id": null, "allowed": true},
+    {"role": "admin", "user": ["SUPERVISOR", 1], "department_id": 1, "allowed": false},
+    {"role": "admin", "user": ["USER", 1], "department_id": 1, "allowed": false},
+
+    {"role": "supervisor", "user": ["ADMIN", null], "department_id": null, "allowed": true},
+    {"role": "supervisor", "user": ["SUPERVISOR", 1], "department_id": 1, "allowed": true},
+    {"role": "supervisor", "user": ["SUPERVISOR", 1], "department_id": 2, "allowed": false},
+    {"role": "supervisor", "user": ["SUPERVISOR", 1], "department_id": null, "allowed": false},
+    {"role": "supervisor", "user": ["SUPERVISOR", null], "department_id": null, "allowed": false},
+    {"role": "supervisor", "user": ["USER", 1], "department_id": 1, "allowed": false},
+
+    {"role": "department_user", "user": ["ADMIN", null], "department_id": 2, "allowed": true},
+    {"role": "department_user", "user": ["SUPERVISOR", 1], "department_id": 1, "allowed": true},
+    {"role": "department_user", "user": ["USER", 1], "department_id": 1, "allowed": true},
+    {"role": "department_user", "user": ["USER", 1], "department_id": 2, "allowed": false},
+    {"role": "department_user", "user": ["USER", 1], "department_id": null, "allowed": false},
+    {"role": "department_user", "user": ["USER", null], "department_id": null, "allowed": false},
+    {"role": "department_user", "user": ["GUEST", 1], "department_id": 1, "allowed": false}
+  ],
+  "resources": {
+    "index": "department_user",
+    "get": "department_user",
+    "create": "supervisor",
+    "push": "department_user",
+    "pop": "department_user",
+    "set": "supervisor"
+  },
+  "departments": {
+    "index": "admin",
+    "get": "admin",
+    "create": "admin",
+    "update": "admin"
+  },
+  "users": {
+    "index": "admin",
+    "get": "admin",
+    "create": "admin",
+    "update": "admin",
+    "change_password": "admin"
+  }
+}

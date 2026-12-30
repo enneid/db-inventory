@@ -1,12 +1,12 @@
 import { Heading, Spinner, Stack } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate, useParams } from "react-router";
-import { useCrud } from "../../../components/crud-scope";
-import { ErrorMessage } from "../../../components/error-message";
-import { DepartmentModel } from "../../../services/cruds/department-cruds";
+import { useCrud } from "app-components/crud-scope";
+import { ErrorMessage } from "app-components/error-message";
+import { DepartmentModel } from "app-services/cruds/department-cruds";
 import { DepartmentForm, DepartmentFormProps } from "./form";
 
-function useDepartmentEdit() {
+function useDepartmentEditPage() {
   const { id } = useParams()
   const crud = useCrud<DepartmentModel>()
   const navigate = useNavigate()
@@ -22,8 +22,8 @@ function useDepartmentEdit() {
   return { form, isPending, error: isLoadingError ? error : null, retry: () => { void refetch() } }
 }
 
-export function DepartmentEdit() {
-  const { form, isPending, error, retry } = useDepartmentEdit()
+export function DepartmentEditPage() {
+  const { form, isPending, error, retry } = useDepartmentEditPage()
 
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the department</Trans></ErrorMessage>

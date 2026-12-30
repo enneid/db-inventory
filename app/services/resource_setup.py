@@ -1,11 +1,15 @@
 from app.models.department import Department
 from app.models.resource import Resource
-from app.schemes import ResourceParam, ResourceType
+from app.schemes import ResourceParam, ResourceProblem, ResourceRule, ResourceType
 from app.errors import AppError
 from fastapi import status
 
 class InvalidResourceParam(AppError):
     status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
+    def __init__(self, problems: list[ResourceProblem]):
+        super().__init__(problems)
+        self.problems = problems
 
 class ResourceSetup:
     department: Department
@@ -17,9 +21,9 @@ class ResourceSetup:
         self.resource = resource
 
     def determine_type(self, params: dict[str, str]) -> ResourceType:
-        if(params.get('type') is None): raise InvalidResourceParam("type is required")
+        if not params.get('type'): raise InvalidResourceParam([ResourceProblem(param='type', rule=ResourceRule.REQUIRED)])
         type = self.department.types().get(params['type'])
-        if(type is None): raise InvalidResourceParam(f"invalid type {params['type']}")
+        if(type is None): raise InvalidResourceParam([ResourceProblem(param='type', rule=ResourceRule.UNKNOWN_TYPE)])
         return type
 
     def prepare_resource(self, type: ResourceType,  params: dict[str, str]):
@@ -31,34 +35,21 @@ class ResourceSetup:
         self.resource.params = " ".join([f"TYPE#{type.name.upper()}"]+parts)
         self.resource.code =  "/".join([self.department.code, type.code]+codes)
 
-        
+    def validate_params(self, type: ResourceType, params: dict[str, str]):
+        definitions = self.department.params()
+        rules = {name: self.find_broken_rule(definitions.get(name), params.get(name)) for name in type.required}
+        problems = [ResourceProblem(param=name, rule=rule) for name, rule in rules.items() if rule is not None]
+        problems += [ResourceProblem(param=name, rule=ResourceRule.NOT_ALLOWED)
+                     for name in params if name != 'type' and name not in type.required]
+        if problems: raise InvalidResourceParam(problems)
 
-    def validate_params(self, type: ResourceType, params: dict[str, str]):   
-        dparams =self.department.params()
-        errors = []
-
-        for k in type.required:
-            v = dparams.get(k)
-            if v is None:
-                errors.append(f"{k} is not defined in department {self.department.code}")
-                continue
-            value = params.get(k)
-            if value is None:
-                errors.append(f"{k} is required")
-                continue
-            value = value.upper()
-            if len(value) == 0:
-                errors.append(f"{k} is empty")
-            elif value in v.disabledvalues:
-                errors.append(f"{k}: {value} is disabled")
-            elif v.strict and value not in v.values:
-                errors.append(f"{k}: {value} not {sorted(v.values)}")
-            elif v.maxvaluelength is not None and len(value) > v.maxvaluelength:  
-                errors.append(f"{k}: {value} is too long")
-        remain = params.keys() - (set(type.required) | {'type'})
-        if len(remain) > 0:
-            errors.append(f"{', '.join(sorted(remain))} not allowed")
-        if(len(errors) >0):
-            raise InvalidResourceParam(errors)
-
-              
+    # Only the first broken rule. Keep the rules the same as in web/services/resource-validator.ts;
+    # both are tested with tests/fixtures/resource_validation.json.
+    def find_broken_rule(self, definition: ResourceParam | None, value: str | None) -> ResourceRule | None:
+        if definition is None: return ResourceRule.UNDEFINED_PARAM
+        if not value: return ResourceRule.REQUIRED
+        value = value.upper()
+        if value in definition.disabledvalues: return ResourceRule.DISABLED
+        if definition.strict and value not in definition.values: return ResourceRule.NOT_IN_VALUES
+        if definition.maxvaluelength is not None and len(value) > definition.maxvaluelength: return ResourceRule.TOO_LONG
+        return None

@@ -1,8 +1,12 @@
 import re
+import typing
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
+
+if typing.TYPE_CHECKING:
+    from app.services.resource_setup import InvalidResourceParam
 
 # PostgreSQL error code
 UNIQUE_VIOLATION = "23505"
@@ -25,12 +29,9 @@ def app_error_handler(request: Request, error: AppError) -> JSONResponse:
     return JSONResponse(status_code=error.status_code, content={"detail": str(error)})
 
 
-def resource_error_handler(request: Request, error: AppError) -> JSONResponse:
-    # resource validation collects several problems: always answer with a list
-    problems = error.args[0] if error.args else []
-    if not isinstance(problems, list):
-        problems = [str(problems)]
-    return JSONResponse(status_code=error.status_code, content={"detail": problems})
+def resource_error_handler(request: Request, error: "InvalidResourceParam") -> JSONResponse:
+    # resource validation collects several problems: [{"param": "species", "rule": "required"}, ...]
+    return JSONResponse(status_code=error.status_code, content={"detail": [problem.model_dump() for problem in error.problems]})
 
 
 def integrity_error_handler(request: Request, error: IntegrityError) -> JSONResponse:

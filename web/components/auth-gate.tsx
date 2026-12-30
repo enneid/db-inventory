@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
 import { Spinner } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
-import { Login } from "../pages/login";
-import { useService } from "../registry";
-import { AuthService } from "../services/auth-service";
+import { LoginPage } from "app-pages/login-page";
+import { useService } from "app-web/registry";
+import { AuthService } from "app-services/auth-service";
 import { ErrorMessage } from "./error-message";
 
 function useAuthGate() {
@@ -17,6 +17,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not check the session</Trans></ErrorMessage>
-  if (!user) return <Login />
+  if (!user) return <LoginPage />
   return children
 }

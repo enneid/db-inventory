@@ -2,6 +2,8 @@
 import typing
 
 from pydantic import ConfigDict, model_validator
+from .resource_param import ResourceParam
+from .resource_type import ResourceType
 from .scheme_base import SchemeBase,TimestampScheme
 
 
@@ -13,3 +15,9 @@ class DepartmentBase(SchemeBase):
 
 class Department(DepartmentBase, TimestampScheme):
     model_config = ConfigDict(from_attributes=True)
+
+
+class DepartmentDefinitions(SchemeBase):
+    """What resources of the department can look like: their types and the parameters the types use."""
+    types: list[ResourceType] = []
+    parameters: dict[str, ResourceParam] = {}

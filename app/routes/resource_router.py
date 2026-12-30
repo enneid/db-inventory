@@ -1,6 +1,6 @@
 import typing
 from fastapi import Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.models.resource import ResourceOperation
 from app.schemes.resource import Resource, ResourceBase, ResourceCreate
 from app.cruds import ResourceCruds
@@ -11,7 +11,7 @@ class IndexParams(BaseModel):
     department_id: int | None = None
 
 class ResourceOperationParms(BaseModel):
-    amount: int
+    amount: int = Field(ge=0)
     message: typing.Optional[str] = None
 
 cruds_dependency = create_cruds_dependency(ResourceCruds)
@@ -34,19 +34,20 @@ guards = {
     "create": (SupervisorRole, created_department) 
 }
 action_guard =require_guard(DepartmentUserRole, resource_department)
+# overwrites the amount, so department users can not do it
+set_guard = require_guard(SupervisorRole, resource_department)
 
 resource_router = __define_crud_router__("resources", ResourceCruds, IndexParams, Resource, ResourceCreate, exclude=[ "update", "delete"], roles=guards, cruds_dependecy=cruds_dependency)
 
 
-@resource_router.put("/${id}/push", response_model=Resource, dependencies=[action_guard])
-def push_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
+@resource_router.put("/{id}/push", response_model=Resource, dependencies=[action_guard])
+def push_item(params: ResourceOperationParms, cruds: ResourceCruds=Depends(cruds_dependency)):
     return cruds.make_operation(ResourceOperation.PUSH, params.amount, message=params.message)
-  
 
-@resource_router.put("/${id}/pop", response_model=Resource, dependencies=[action_guard])
-def create_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
+@resource_router.put("/{id}/pop", response_model=Resource, dependencies=[action_guard])
+def pop_item(params: ResourceOperationParms, cruds: ResourceCruds=Depends(cruds_dependency)):
     return cruds.make_operation(ResourceOperation.POP, params.amount, message=params.message)
 
-@resource_router.put("/${id}/set", response_model=Resource, dependencies=[action_guard])
-def create_item(cruds: ResourceCruds=Depends(cruds_dependency), params: ResourceOperationParms= Depends(ResourceOperationParms)): 
+@resource_router.put("/{id}/set", response_model=Resource, dependencies=[set_guard])
+def set_item(params: ResourceOperationParms, cruds: ResourceCruds=Depends(cruds_dependency)):
     return cruds.make_operation(ResourceOperation.SET, params.amount, message=params.message)

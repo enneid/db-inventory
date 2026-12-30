@@ -21,7 +21,11 @@
     "jsx": "react-jsx",
     "paths": {
       "app-stylesheets/*": ["./web/stylesheets/*"],
-      "app-config/*": ["./web/config/*"],
+      "app-components/*": ["./web/components/*"],
+      "app-pages/*": ["./web/pages/*"],
+      "app-services/*": ["./web/services/*"],
+      "app-libs/*": ["./web/libs/*"],
+      "app-fixtures/*": ["./tests/fixtures/*"],
       "app-web/*": ["./web/*"]
     }
   },

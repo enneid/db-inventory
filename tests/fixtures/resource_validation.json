@@ -1,0 +1,144 @@
+{
+  "definitions": {
+    "types": [
+      {"code": "SW", "name": "softwood", "description": null, "required": ["species", "woodsize"], "unit": null, "minimalunit": null, "disposable": true},
+      {"code": "T", "name": "tool", "description": null, "required": ["toolsubtype"], "unit": null, "minimalunit": null, "disposable": true},
+      {"code": "GL", "name": "glue", "description": null, "required": [], "unit": null, "minimalunit": null, "disposable": true},
+      {"code": "N", "name": "note", "description": null, "required": ["text"], "unit": null, "minimalunit": null, "disposable": true},
+      {"code": "B", "name": "broken", "description": null, "required": ["ghost"], "unit": null, "minimalunit": null, "disposable": true}
+    ],
+    "parameters": {
+      "species": {"description": null, "strict": true, "maxvaluelength": null, "values": ["CEDAR", "BEECH"], "disabledvalues": []},
+      "woodsize": {"description": null, "strict": true, "maxvaluelength": 3, "values": ["2X4", "3X2", "LONGSIZE"], "disabledvalues": ["3X2"]},
+      "toolsubtype": {"description": null, "strict": false, "maxvaluelength": 5, "values": [], "disabledvalues": ["OLD"]},
+      "text": {"description": null, "strict": false, "maxvaluelength": null, "values": [], "disabledvalues": []}
+    }
+  },
+  "groups": {
+    "valid": [
+      {
+        "name": "values from the list",
+        "params": {"type": "softwood", "species": "CEDAR", "woodsize": "2X4"},
+        "problems": []
+      },
+      {
+        "name": "lower case",
+        "params": {"type": "softwood", "species": "cedar", "woodsize": "2x4"},
+        "problems": []
+      },
+      {
+        "name": "any value when not strict, of the maximum length",
+        "params": {"type": "tool", "toolsubtype": "drill"},
+        "problems": []
+      },
+      {
+        "name": "no length limit",
+        "params": {"type": "note", "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+        "problems": []
+      },
+      {
+        "name": "type without parameters",
+        "params": {"type": "glue"},
+        "problems": []
+      }
+    ],
+    "type": [
+      {
+        "name": "missing",
+        "params": {},
+        "problems": [{"param": "type", "rule": "required"}]
+      },
+      {
+        "name": "empty",
+        "params": {"type": ""},
+        "problems": [{"param": "type", "rule": "required"}]
+      },
+      {
+        "name": "unknown",
+        "params": {"type": "stone"},
+        "problems": [{"param": "type", "rule": "unknownType"}]
+      },
+      {
+        "name": "code instead of the name",
+        "params": {"type": "SW"},
+        "problems": [{"param": "type", "rule": "unknownType"}]
+      },
+      {
+        "name": "upper case",
+        "params": {"type": "SOFTWOOD"},
+        "problems": [{"param": "type", "rule": "unknownType"}]
+      }
+    ],
+    "values": [
+      {
+        "name": "missing",
+        "params": {"type": "softwood", "woodsize": "2X4"},
+        "problems": [{"param": "species", "rule": "required"}]
+      },
+      {
+        "name": "empty",
+        "params": {"type": "softwood", "species": "", "woodsize": "2X4"},
+        "problems": [{"param": "species", "rule": "required"}]
+      },
+      {
+        "name": "outside the list",
+        "params": {"type": "softwood", "species": "oak", "woodsize": "2X4"},
+        "problems": [{"param": "species", "rule": "notInValues"}]
+      },
+      {
+        "name": "disabled, although in the list",
+        "params": {"type": "softwood", "species": "CEDAR", "woodsize": "3x2"},
+        "problems": [{"param": "woodsize", "rule": "disabled"}]
+      },
+      {
+        "name": "disabled when not strict",
+        "params": {"type": "tool", "toolsubtype": "old"},
+        "problems": [{"param": "toolsubtype", "rule": "disabled"}]
+      },
+      {
+        "name": "too long, although in the list",
+        "params": {"type": "softwood", "species": "CEDAR", "woodsize": "LONGSIZE"},
+        "problems": [{"param": "woodsize", "rule": "tooLong"}]
+      },
+      {
+        "name": "too long when not strict",
+        "params": {"type": "tool", "toolsubtype": "hammer"},
+        "problems": [{"param": "toolsubtype", "rule": "tooLong"}]
+      },
+      {
+        "name": "not defined in the department",
+        "params": {"type": "broken", "ghost": "a"},
+        "problems": [{"param": "ghost", "rule": "undefinedParam"}]
+      }
+    ],
+    "remaining": [
+      {
+        "name": "one",
+        "params": {"type": "softwood", "species": "CEDAR", "woodsize": "2X4", "color": "red"},
+        "problems": [{"param": "color", "rule": "notAllowed"}]
+      },
+      {
+        "name": "empty",
+        "params": {"type": "glue", "color": ""},
+        "problems": [{"param": "color", "rule": "notAllowed"}]
+      },
+      {
+        "name": "several, in the order they were sent",
+        "params": {"type": "glue", "species": "CEDAR", "color": "red"},
+        "problems": [{"param": "species", "rule": "notAllowed"}, {"param": "color", "rule": "notAllowed"}]
+      }
+    ],
+    "combined": [
+      {
+        "name": "all required are missing",
+        "params": {"type": "softwood"},
+        "problems": [{"param": "species", "rule": "required"}, {"param": "woodsize", "rule": "required"}]
+      },
+      {
+        "name": "required first, then remaining",
+        "params": {"type": "softwood", "color": "red", "woodsize": "3X2"},
+        "problems": [{"param": "species", "rule": "required"}, {"param": "woodsize", "rule": "disabled"}, {"param": "color", "rule": "notAllowed"}]
+      }
+    ]
+  }
+}

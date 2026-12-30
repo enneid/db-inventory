@@ -16,6 +16,12 @@ export interface Credentials {
   password: string
 }
 
+export interface PasswordChange {
+  // needed only for your own password
+  old_password?: string
+  new_password: string
+}
+
 const CURRENT_USER_KEY = ["auth", "user"]
 
 // AuthGate reacts by showing the login form
@@ -80,6 +86,18 @@ export class AuthService {
 
   async fetchLogout(): Promise<void> {
     await this.requests.fetch(this.urls.getApiUri("logout"), {}, false)
+  }
+
+  // your own password, or as an admin the one of any user; the API answers 400 when old_password is wrong
+  useChangePassword(userId: number) {
+    return useMutation({
+      mutationFn: (data: PasswordChange) => this.fetchChangePassword(userId, data)
+    })
+  }
+
+  async fetchChangePassword(userId: number, data: PasswordChange): Promise<void> {
+    const action = {module: "admin", resource: "users", action: "change_password"}
+    await this.requests.fetch(this.urls.getApiUri(action, {...data, id: userId}))
   }
 
   // false when the session has expired and the user has to log in

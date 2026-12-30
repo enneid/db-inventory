@@ -6,3 +6,6 @@ class DepartmentsCruds(BaseCruds[models.Department]):
     
     __create_scheme__ = schemes.DepartmentBase
     __change_scheme__ = schemes.DepartmentBase
+
+    def definitions(self) -> schemes.DepartmentDefinitions:
+        return schemes.DepartmentDefinitions(types=list(self.record.types().values()), parameters=self.record.params())

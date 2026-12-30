@@ -1,11 +1,12 @@
 import { Disposable, InjectionToken } from "tsyringe";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { UrlProvider } from "app-web/services/url-provider";
-import { RequestService } from "app-web/services/request-service";
+import { UrlProvider } from "app-services/url-provider";
+import { RequestService } from "app-services/request-service";
 
 export type Id = number | string;
 
-export abstract class CrudBase<T extends { id: Id }> implements Disposable {
+// C: data of a new record, when it differs from the record itself
+export abstract class CrudBase<T extends { id: Id }, C = Omit<T, "id">> implements Disposable {
   resouce: string;
   module: string
   constructor(protected urls: UrlProvider, protected requests: RequestService){
@@ -75,12 +76,12 @@ export abstract class CrudBase<T extends { id: Id }> implements Disposable {
   useCreate() {
     const invalidate = this.useInvalidate()
     return useMutation({
-      mutationFn: (data: Omit<T, "id">) => this.fetchCreate(data),
+      mutationFn: (data: C) => this.fetchCreate(data),
       onSuccess: invalidate
     })
   }
 
-  fetchCreate(data: Omit<T, "id">): Promise<T> {
+  fetchCreate(data: C): Promise<T> {
     return this.requests.fetch(this.uri("create", data))
   }
 
@@ -127,4 +128,4 @@ export abstract class CrudBase<T extends { id: Id }> implements Disposable {
 }
 
 
-export const CRUD: InjectionToken<CrudBase<any>> = Symbol("crud")
+export const CRUD: InjectionToken<CrudBase<any, any>> = Symbol("crud")

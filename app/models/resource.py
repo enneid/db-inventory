@@ -29,6 +29,10 @@ class Resource(AppModel):
     amount: Mapped[int] = mapped_column(index=True, default=0)
     jsondata: Mapped[dict] = mapped_column(MutableDict.as_mutable(JSON), default=dict)
 
+    @property
+    def department_code(self) -> str | None:
+        return self.department.code if self.department is not None else None
+
     @validates('code', 'params')
     def convert_upper(self, key, value):
         return value.upper()

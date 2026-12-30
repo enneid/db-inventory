@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { NullDependencyError } from '../../libs/exception'
-import { ConfigService } from '../../services/config-service'
-import { RequestService } from '../../services/request-service'
-import { UrlProvider } from '../../services/url-provider'
+import { NullDependencyError } from 'app-libs/exception'
+import { ConfigService } from 'app-services/config-service'
+import { RequestService } from 'app-services/request-service'
+import { UrlProvider } from 'app-services/url-provider'
 
 const root = {
   host: 'api.test',

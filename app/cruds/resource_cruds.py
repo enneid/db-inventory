@@ -1,4 +1,5 @@
 
+from fastapi import status
 from sqlalchemy.orm import Session
 from sqlalchemy import Select
 from app import schemes
@@ -8,7 +9,12 @@ from app.models.entry import Entry
 from app.models.department import Department
 from app.services.resource_setup import InvalidResourceParam, ResourceSetup
 
+from app.errors import AppError
 from .base_cruds import BaseCruds
+
+
+class NotEnoughResource(AppError):
+    status_code = status.HTTP_409_CONFLICT
 
 
 class ResourceCruds(BaseCruds[models.Resource]):
@@ -35,7 +41,8 @@ class ResourceCruds(BaseCruds[models.Resource]):
     def prepare_create(self, params: schemes.ResourceCreate):
         model = self.__model__() 
         department = self.db.get(Department, params.department_id)
-        if department is None: raise InvalidResourceParam(f"department {params.department_id} not found")
+        if department is None:
+            raise InvalidResourceParam([schemes.ResourceProblem(param="department_id", rule=schemes.ResourceRule.NOT_FOUND)])
         self.department = department
         model.department = department
         setup = ResourceSetup(department, model)
@@ -64,14 +71,7 @@ class ResourceCruds(BaseCruds[models.Resource]):
     def make_operation(self, operation: ResourceOperation, amount: int, message: str=''):
         message = (message or '').strip()
         username = self.current_username()
-        relative = True
         match operation:
-            case ResourceOperation.PUSH:
-                pass
-            case ResourceOperation.POP:
-                pass
-            case ResourceOperation.SET:
-                relative =False
             case ResourceOperation.REMOVE:
                 raise Exception("remove not supported")
             case  ResourceOperation.REPORT:
@@ -81,19 +81,25 @@ class ResourceCruds(BaseCruds[models.Resource]):
         if(message == ""): 
             message =f"Resource {self.record.code} from {self.department.name} has been {operation.value.lower()}ed by {username} with amount {amount}"
 
-        self._change_amount(amount, relative)
+        self._change_amount(operation, amount)
         self._create_entry(operation, amount, message)
         self.push_changes()
         self.reload_record()
         return self.record
 
 
-    def _change_amount(self, variable, relative = True):
-        if(relative):
-           if(variable == 0): return
-           self.record.amount = self.__model__.amount + variable
-        else:
-           self.record.amount = variable
+    def _change_amount(self, operation: ResourceOperation, amount: int):
+        # locked until the commit, so simultaneous operations can not take the same items
+        self.db.refresh(self.record, with_for_update=True)
+        match operation:
+            case ResourceOperation.PUSH:
+                self.record.amount += amount
+            case ResourceOperation.POP:
+                if amount > self.record.amount:
+                    raise NotEnoughResource(f"only {self.record.amount} of {self.record.code} left")
+                self.record.amount -= amount
+            case ResourceOperation.SET:
+                self.record.amount = amount
 
     def _create_entry(self, operation: ResourceOperation, amount, message, resource: models.Resource | None = None):
         dep =  self.department

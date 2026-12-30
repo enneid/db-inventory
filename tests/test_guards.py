@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -32,27 +35,14 @@ SUPER_1 = ("SUPERVISOR", 1)
 USER_1 = ("USER", 1)
 GUEST = ("GUEST", 1)
 
-CASES = [
-    # role,              user,    requested department_id, allowed
-    (AdminRole,          ADMIN,   None, True),
-    (AdminRole,          SUPER_1, 1,    False),
-    (AdminRole,          USER_1,  1,    False),
+# The client runs the same cases: web/tests/libs/roles.test.ts
+FIXTURE = json.loads((Path(__file__).parent / "fixtures/role_access.json").read_text())
+ROLES = {"admin": AdminRole, "supervisor": SupervisorRole, "department_user": DepartmentUserRole}
 
-    (SupervisorRole,     ADMIN,   None, True),
-    (SupervisorRole,     SUPER_1, 1,    True),
-    (SupervisorRole,     SUPER_1, 2,    False),
-    (SupervisorRole,     SUPER_1, None, False),
-    (SupervisorRole,     USER_1,  1,    False),
-
-    (DepartmentUserRole, ADMIN,   2,    True),
-    (DepartmentUserRole, SUPER_1, 1,    True),
-    (DepartmentUserRole, USER_1,  1,    True),
-    (DepartmentUserRole, USER_1,  2,    False),
-    (DepartmentUserRole, USER_1,  None, False),
-    (DepartmentUserRole, GUEST,   1,    False),
-
-    (BaseRole,           GUEST,   None, True),
-    (BaseRole,           USER_1,  2,    True),
+CASES = [(ROLES[case["role"]], case["user"], case["department_id"], case["allowed"]) for case in FIXTURE["roles"]] + [
+    # the client does not have this role
+    (BaseRole, GUEST,  None, True),
+    (BaseRole, USER_1, 2,    True),
 ]
 
 
@@ -132,6 +122,30 @@ def test_crud_routes_allow_admin(login_as, method, path):
     assert client.request(method, path).status_code == 200
 
 
+# /departments and /users, from the file shared with the client. The record does not exist and the body is wrong
+# for most actions: the guard answers before that is checked.
+ACTIONS = {
+    "index":           ("GET",  "/{0}/"),
+    "get":             ("GET",  "/{0}/0"),
+    "create":          ("POST", "/{0}/"),
+    "update":          ("PUT",  "/{0}/0"),
+    "change_password": ("PUT",  "/{0}/0/change_password"),
+}
+
+
+@pytest.mark.parametrize("resource, action, role", [
+    (resource, action, role) for resource in ["departments", "users"] for action, role in FIXTURE[resource].items()
+])
+@pytest.mark.parametrize("user", [ADMIN, SUPER_1, USER_1, GUEST])
+def test_admin_resources(login_as, db, resource, action, role, user):
+    method, path = ACTIONS[action]
+    body = None if method == "GET" else {"new_password": "new secret"}
+
+    response = login_as(*user).request(method, path.format(resource), json=body)
+
+    assert (response.status_code != 403) == ROLES[role]().check_role(make_user(*user))
+
+
 # --- real app: /resources, access depends on the department ---------------
 
 @pytest.fixture
@@ -172,9 +186,15 @@ SUPERVISOR_ACCESS = [
     ("USER",       403, 403),
     ("GUEST",      403, 403),
 ]
+ACCESS = {"department_user": MEMBER_ACCESS, "supervisor": SUPERVISOR_ACCESS}
 
 
-@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+def access_to(action: str) -> list[tuple[str, int, int]]:
+    """Expected statuses of an action on resources, from the file shared with the client."""
+    return ACCESS[FIXTURE["resources"][action]]
+
+
+@pytest.mark.parametrize("role, own_status, foreign_status", access_to("get"))
 def test_resource_get(login_as, db, own, foreign, role, own_status, foreign_status):
     client = login_as(role, own.id)
     assert client.get(f"/resources/{resource_of(db, own).id}").status_code == own_status
@@ -182,7 +202,7 @@ def test_resource_get(login_as, db, own, foreign, role, own_status, foreign_stat
 
 
 @pytest.mark.parametrize("path", ["/resources/", "/resources/count"])
-@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+@pytest.mark.parametrize("role, own_status, foreign_status", access_to("index"))
 def test_resource_index_and_count(login_as, own, foreign, path, role, own_status, foreign_status):
     client = login_as(role, own.id)
     assert client.get(path, params={"department_id": own.id}).status_code == own_status
@@ -199,7 +219,7 @@ def test_resource_index_lists_only_requested_department(login_as, own, foreign):
     assert {resource["department_id"] for resource in response.json()} == {own.id}
 
 
-@pytest.mark.parametrize("role, own_status, foreign_status", SUPERVISOR_ACCESS)
+@pytest.mark.parametrize("role, own_status, foreign_status", access_to("create"))
 def test_resource_create(login_as, own, foreign, role, own_status, foreign_status):
     client = login_as(role, own.id)
     for department, status in [(own, own_status), (foreign, foreign_status)]:
@@ -213,11 +233,18 @@ def test_resource_create_checks_department_from_body(login_as, own, foreign):
     assert response.status_code == 403
 
 
-@pytest.mark.parametrize("operation", ["push", "pop", "set"])
-@pytest.mark.parametrize("role, own_status, foreign_status", MEMBER_ACCESS)
+@pytest.mark.parametrize("operation, role, own_status, foreign_status", [
+    (operation, *access) for operation in ["push", "pop", "set"] for access in access_to(operation)
+])
 def test_resource_operations(login_as, db, own, foreign, operation, role, own_status, foreign_status):
     client = login_as(role, own.id)
     for department, status in [(own, own_status), (foreign, foreign_status)]:
-        # The "$" is part of the path as the router declares it now ("/${id}/push").
-        path = f"/resources/${resource_of(db, department).id}/{operation}"
-        assert client.put(path, params={"amount": 1}).status_code == status
+        path = f"/resources/{resource_of(db, department).id}/{operation}"
+        assert client.put(path, json={"amount": 1}).status_code == status
+
+
+@pytest.mark.parametrize("role, own_status, foreign_status", SUPERVISOR_ACCESS)
+def test_department_definitions(login_as, own, foreign, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    assert client.get(f"/departments/{own.id}/definitions").status_code == own_status
+    assert client.get(f"/departments/{foreign.id}/definitions").status_code == foreign_status

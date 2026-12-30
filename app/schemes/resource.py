@@ -1,5 +1,5 @@
 import typing
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 from .scheme_base import SchemeBase, TimestampScheme
 
 
@@ -11,7 +11,7 @@ class ResourceBase(SchemeBase):
     department_id: int
 
 class ResourceCreate(SchemeBase):
-    amount: int
+    amount: int = Field(ge=0)
     department_id: int
     params: typing.Dict[str, str]
         

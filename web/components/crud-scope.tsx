@@ -1,13 +1,13 @@
 import { ReactNode, use, useEffect, useState } from "react";
 import { DependencyContainer, InjectionToken } from "tsyringe";
-import { Registry, useService } from "../registry";
-import { CRUD, CrudBase, Id } from "../services/cruds/crud-base";
+import { Registry, useService } from "app-web/registry";
+import { CRUD, CrudBase, Id } from "app-services/cruds/crud-base";
 
 // crud of the current route
 export const useCrud = <T extends { id: Id }>() => useService(CRUD) as CrudBase<T>
 
 interface CrudScopeProps {
-  crud: InjectionToken<CrudBase<any>>
+  crud: InjectionToken<CrudBase<any, any>>
   children: ReactNode
 }
 

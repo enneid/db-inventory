@@ -1,12 +1,12 @@
 import { Heading, Spinner, Stack } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "react-router";
-import { useCrud } from "../../../components/crud-scope";
-import { ErrorMessage } from "../../../components/error-message";
-import { DepartmentModel } from "../../../services/cruds/department-cruds";
+import { useCrud } from "app-components/crud-scope";
+import { ErrorMessage } from "app-components/error-message";
+import { DepartmentModel } from "app-services/cruds/department-cruds";
 import { DepartmentForm, DepartmentFormProps } from "./form";
 
-function useDepartmentDraft() {
+function useDepartmentDraftPage() {
   const crud = useCrud<DepartmentModel>()
   const navigate = useNavigate()
   const { data: draft, isPending, isLoadingError, error, refetch } = crud.useDraft()
@@ -21,8 +21,8 @@ function useDepartmentDraft() {
   return { form, isPending, error: isLoadingError ? error : null, retry: () => { void refetch() } }
 }
 
-export function DepartmentDraft() {
-  const { form, isPending, error, retry } = useDepartmentDraft()
+export function DepartmentDraftPage() {
+  const { form, isPending, error, retry } = useDepartmentDraftPage()
 
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not prepare a new department</Trans></ErrorMessage>

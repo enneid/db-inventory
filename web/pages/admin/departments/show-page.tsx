@@ -1,18 +1,18 @@
 import { Button, DataList, Heading, HStack, Spinner, Stack } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { Link, useParams } from "react-router";
-import { useCrud } from "../../../components/crud-scope";
-import { ErrorMessage } from "../../../components/error-message";
-import { DepartmentModel } from "../../../services/cruds/department-cruds";
+import { useCrud } from "app-components/crud-scope";
+import { ErrorMessage } from "app-components/error-message";
+import { DepartmentModel } from "app-services/cruds/department-cruds";
 
-function useDepartmentShow() {
+function useDepartmentShowPage() {
   const { id } = useParams()
   const { data: department, isPending, isLoadingError, error, refetch } = useCrud<DepartmentModel>().useShow(id)
   return { department, isPending, error: isLoadingError ? error : null, retry: () => { void refetch() } }
 }
 
-export function DepartmentShow() {
-  const { department, isPending, error, retry } = useDepartmentShow()
+export function DepartmentShowPage() {
+  const { department, isPending, error, retry } = useDepartmentShowPage()
 
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the department</Trans></ErrorMessage>

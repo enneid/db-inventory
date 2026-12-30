@@ -1,7 +1,7 @@
 import { inject, injectable, singleton } from 'tsyringe';
 import { RequestService } from './request-service';
-import { DeepValue } from '../libs/deep-value';
-import { SimpleType, SimpleTypes, EvalSimpleValues } from "../libs/utils";
+import { DeepValue } from 'app-libs/deep-value';
+import { SimpleType, SimpleTypes, EvalSimpleValues } from "app-libs/utils";
 import { AppConfig, ConfigPath, ConfigValue } from './app-config';
 
 @singleton()

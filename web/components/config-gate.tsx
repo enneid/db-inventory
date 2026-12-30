@@ -2,9 +2,9 @@ import { ReactNode } from "react";
 import { Spinner } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { useService } from "../registry";
+import { useService } from "app-web/registry";
 import { ErrorMessage } from "./error-message";
-import { ConfigService } from "../services/config-service";
+import { ConfigService } from "app-services/config-service";
 
 function useConfigGate() {
   const config = useService(ConfigService)

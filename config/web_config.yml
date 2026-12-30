@@ -39,6 +39,8 @@ api:
     module: "admin"
     departments:
       resource: "departments"
+      definitions_path: "%{crud_member_path}/definitions"
+      definitions_method: "get"
     users:
       resource: "users"
       change_password_path: "%{crud_member_path}/change_password"
@@ -47,5 +49,11 @@ api:
     module: "client"
     resources:
       resource: "resources"
+      push_path: "%{crud_member_path}/push"
+      push_method: "put"
+      pop_path: "%{crud_member_path}/pop"
+      pop_method: "put"
+      set_path: "%{crud_member_path}/set"
+      set_method: "put"
 
   

@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import schemes
 from app.cruds import ResourceCruds
+from app.cruds.resource_cruds import NotEnoughResource
 from app.models import Department, Entry, Resource
 from app.models.resource import ResourceOperation
 from app.services.resource_setup import InvalidResourceParam
@@ -69,31 +70,19 @@ def test_create_same_params_twice_violates_unique_code(cruds, department):
         create(cruds, department)
 
 
-@pytest.mark.parametrize("params, error", [
-    ({"species": "cedar", "woodsize": "2x4"},                         "type is required"),
-    ({"type": "SW", "species": "cedar", "woodsize": "2x4"},           "invalid type SW"),
-    ({"type": "softwood", "woodsize": "2x4"},                         "species is required"),
-    ({"type": "softwood", "species": "", "woodsize": "2x4"},          "species is empty"),
-    ({"type": "softwood", "species": "cedar", "woodsize": "9x9"},     "woodsize: 9X9 not ['2X4', '3X2']"),
-    ({"type": "softwood", "species": "cedar", "woodsize": "3x2"},     "woodsize: 3X2 is disabled"),
-    ({"type": "tool", "toolsubtype": "hammer"},                       "toolsubtype: HAMMER is too long"),
-    ({**CEDAR_2X4, "color": "red"},                                   "color not allowed"),
-])
-def test_create_rejects_invalid_params(cruds, department, params, error):
-    with pytest.raises(InvalidResourceParam) as raised:
-        create(cruds, department, params=params)
-    assert error in str(raised.value)
-
-
-def test_create_collects_all_errors(cruds, department):
+# the rules themselves are tested in tests/services/test_resource_setup.py
+def test_create_rejects_invalid_params(cruds, department):
     with pytest.raises(InvalidResourceParam) as raised:
         create(cruds, department, params={"type": "softwood", "color": "red"})
-    assert raised.value.args[0] == ["species is required", "woodsize is required", "color not allowed"]
+    assert [(problem.param, problem.rule) for problem in raised.value.problems] == [
+        ("species", "required"), ("woodsize", "required"), ("color", "notAllowed")
+    ]
 
 
 def test_create_unknown_department(cruds):
-    with pytest.raises(InvalidResourceParam, match="department 999999 not found"):
+    with pytest.raises(InvalidResourceParam) as raised:
         cruds.create(schemes.ResourceCreate(amount=1, department_id=999999, params=CEDAR_2X4))
+    assert [(problem.param, problem.rule) for problem in raised.value.problems] == [("department_id", "notFound")]
 
 
 # --- ResourceCruds: reading -----------------------------------------------
@@ -131,9 +120,15 @@ def test_push_increases_amount(db, resource):
     assert operate(db, resource, ResourceOperation.PUSH, 3).amount == 8
 
 
-@pytest.mark.xfail(strict=True, reason="POP adds the amount instead of subtracting it (_change_amount)")
 def test_pop_decreases_amount(db, resource):
     assert operate(db, resource, ResourceOperation.POP, 3).amount == 2
+
+
+def test_pop_takes_everything_but_not_more(db, resource):
+    with pytest.raises(NotEnoughResource):
+        operate(db, resource, ResourceOperation.POP, 6)
+    assert len(entries_of(db, resource)) == 1  # only the initial one
+    assert operate(db, resource, ResourceOperation.POP, 5).amount == 0
 
 
 def test_set_replaces_amount(db, resource):
@@ -192,7 +187,9 @@ def test_http_create_invalid_params(admin, db, department):
     response = post_resource(admin, department, params={"type": "softwood", "color": "red"})
 
     assert response.status_code == 422
-    assert response.json() == {"detail": ["species is required", "woodsize is required", "color not allowed"]}
+    assert response.json() == {"detail": [
+        {"param": "species", "rule": "required"}, {"param": "woodsize", "rule": "required"}, {"param": "color", "rule": "notAllowed"}
+    ]}
     assert db.scalar(select(func.count()).select_from(Resource).where(Resource.department_id == department.id)) == 0
 
 
@@ -217,11 +214,56 @@ def test_http_index_and_count(admin, db, department):
     assert "TST/SW/CEDAR/2X4" in [r["code"] for r in admin.get("/resources/").json()]
 
 
-@pytest.mark.xfail(strict=True, reason='operation paths are "/${id}/push" instead of "/{id}/push"')
 @pytest.mark.parametrize("operation, expected", [("push", 8), ("pop", 2), ("set", 3)])
 def test_http_operations(admin, db, department, operation, expected):
     post_resource(admin, department)
-    response = admin.put(f"/resources/{resource_id(db)}/{operation}", params={"amount": 3})
+    response = admin.put(f"/resources/{resource_id(db)}/{operation}", json={"amount": 3})
 
     assert response.status_code == 200
     assert response.json()["amount"] == expected
+
+
+def test_http_pop_more_than_left(admin, db, department):
+    post_resource(admin, department)
+    response = admin.put(f"/resources/{resource_id(db)}/pop", json={"amount": 6})
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "only 5 of TST/SW/CEDAR/2X4 left"}
+
+
+@pytest.mark.parametrize("operation", ["push", "pop", "set"])
+def test_http_operations_reject_negative_amount(admin, db, department, operation):
+    post_resource(admin, department)
+    assert admin.put(f"/resources/{resource_id(db)}/{operation}", json={"amount": -1}).status_code == 422
+
+
+def test_http_create_rejects_negative_amount(admin, department):
+    assert post_resource(admin, department, amount=-1).status_code == 422
+
+
+def test_http_returns_department_code(admin, department):
+    assert post_resource(admin, department).json()["department_code"] == "TST"
+
+
+# --- HTTP /departments/{id}/definitions -----------------------------------
+
+def test_http_definitions(admin, department):
+    response = admin.get(f"/departments/{department.id}/definitions")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [(type["name"], type["required"]) for type in body["types"]] == [("softwood", ["species", "woodsize"]), ("tool", ["toolsubtype"])]
+    assert body["parameters"]["woodsize"] == {
+        "description": None, "strict": True, "maxvaluelength": 3, "values": ["2X4", "3X2"], "disabledvalues": ["3X2"]
+    }
+
+
+def test_http_definitions_empty(admin, db):
+    department = Department(name="test empty", code="EMP")
+    db.add(department)
+    db.flush()
+    assert admin.get(f"/departments/{department.id}/definitions").json() == {"types": [], "parameters": {}}
+
+
+def test_http_definitions_missing_department(admin):
+    assert admin.get("/departments/999999/definitions").status_code == 404

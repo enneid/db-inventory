@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Box, Flex, Grid, GridItem } from '@chakra-ui/react';
 import { Outlet } from 'react-router';
-import { HeaderSlotContext } from '../components/header-content';
-import { NavMenu } from '../components/nav-menu';
-import { UserMenu } from '../components/user-menu';
+import { HeaderSlotContext } from 'app-components/header-content';
+import { NavMenu } from 'app-components/nav-menu';
+import { UserMenu } from 'app-components/user-menu';
 
 function useLayout() {
   // state instead of a ref, so that pages render again when the element appears

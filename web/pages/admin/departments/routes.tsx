@@ -1,16 +1,24 @@
 import { Outlet, Route } from "react-router";
-import { CrudScope } from "../../../components/crud-scope";
-import { DepartmentCruds } from "../../../services/cruds/department-cruds";
-import { DepartmentDraft } from "./draft";
-import { DepartmentEdit } from "./edit";
-import { DepartmentIndex } from "./index";
-import { DepartmentShow } from "./show";
+import { CrudScope } from "app-components/crud-scope";
+import { Guard } from "app-components/guard";
+import { DepartmentCruds } from "app-services/cruds/department-cruds";
+import { DepartmentDraftPage } from "./draft-page";
+import { DepartmentEditPage } from "./edit-page";
+import { departmentGuards } from "./guards";
+import { DepartmentIndexPage } from "./index-page";
+import { DepartmentShowPage } from "./show-page";
 
 export const departmentRoutes = (
   <Route path="departments" element={<CrudScope key="departments" crud={DepartmentCruds}><Outlet /></CrudScope>}>
-    <Route index element={<DepartmentIndex />} />
-    <Route path="draft" element={<DepartmentDraft />} />
-    <Route path=":id" element={<DepartmentShow />} />
-    <Route path=":id/edit" element={<DepartmentEdit />} />
+    <Route element={<Guard role={departmentGuards.index} />}>
+      <Route index element={<DepartmentIndexPage />} />
+      <Route path=":id" element={<DepartmentShowPage />} />
+    </Route>
+    <Route element={<Guard role={departmentGuards.create} />}>
+      <Route path="draft" element={<DepartmentDraftPage />} />
+    </Route>
+    <Route element={<Guard role={departmentGuards.update} />}>
+      <Route path=":id/edit" element={<DepartmentEditPage />} />
+    </Route>
   </Route>
 )

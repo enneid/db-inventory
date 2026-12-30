@@ -1,7 +1,7 @@
 import { queryOptions, type QueryKey } from "@tanstack/react-query";
 import { singleton } from 'tsyringe';
-import { Exception } from "../libs/exception";
-import { QueryParams } from "../libs/utils";
+import { Exception } from "app-libs/exception";
+import { QueryParams } from "app-libs/utils";
 import type { UriParams } from "./url-provider";
 
 // export function PostData(){
