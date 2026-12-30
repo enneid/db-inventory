@@ -46,3 +46,232 @@ inventory:
           toolsubtype:
             strict: false
             maxvaluelength: 10
+      # `type` is the name of a type from definitions, not its code
+      resources:
+        - {amount: 1200, params: {type: softwood, species: CEDAR, woodsize: "2X4"}}
+        - {amount: 800, params: {type: hardwood, species: BEECH, hardwoodsize: "3X2"}}
+        - {amount: 15, params: {type: glue}}
+        - {amount: 4, params: {type: tool, toolsubtype: HAMMER}}
+    - name: welding
+      code: WE
+      definitions:
+        types:
+          - code: EL
+            name: electrode
+            description: "Coated electrodes for MMA welding"
+            required: [coating, electrodediameter]
+            unit: "pcs"
+          - code: WI
+            name: wire
+            description: "Welding wire on spools"
+            required: [wirematerial, wirediameter]
+            unit: "kg"
+          - code: GS
+            name: gas
+            description: "Shielding gas in cylinders"
+            required: [gastype, cylindersize]
+            unit: "pcs"
+          - code: SH
+            name: sheet
+            description: "Metal sheets"
+            required: [metal, thickness]
+            unit: "pcs"
+          - code: T
+            name: tool
+            description: "Tool"
+            disposable: false
+            required: [toolsubtype]
+        parameters:
+          coating:
+            strict: true
+            description: "Type of the electrode coating"
+            values: ["RUTILE", "BASIC", "CELLULOSE"]
+          electrodediameter:
+            strict: true
+            description: "Diameter in mm"
+            values: ["2.0", "2.5", "3.2", "4.0"]
+          wirematerial:
+            strict: true
+            description: "Grade of the wire"
+            values: ["G3SI1", "308L", "316L", "ALMG5"]
+          wirediameter:
+            strict: true
+            description: "Diameter in mm"
+            values: ["0.6", "0.8", "1.0", "1.2"]
+          gastype:
+            strict: true
+            description: "MIX is argon with CO2"
+            values: ["ARGON", "CO2", "MIX"]
+          cylindersize:
+            strict: true
+            description: "Capacity in liters"
+            values: ["8L", "20L", "50L"]
+          metal:
+            strict: true
+            values: ["STEEL", "STAINLESS", "ALUMINIUM"]
+          thickness:
+            strict: false
+            maxvaluelength: 4
+            description: "Thickness in mm"
+            values: ["1", "2", "3", "5"]
+          toolsubtype:
+            strict: false
+            maxvaluelength: 10
+            values: ["WELDER", "GRINDER", "HELMET", "CLAMP"]
+      resources:
+        - {amount: 200, params: {type: electrode, coating: RUTILE, electrodediameter: "2.5"}}
+        - {amount: 30, params: {type: wire, wirematerial: G3SI1, wirediameter: "0.8"}}
+        - {amount: 3, params: {type: gas, gastype: MIX, cylindersize: 20L}}
+        - {amount: 12, params: {type: sheet, metal: STEEL, thickness: "2"}}
+        - {amount: 2, params: {type: tool, toolsubtype: GRINDER}}
+    - name: automotive
+      code: AU
+      definitions:
+        types:
+          - code: OI
+            name: oil
+            description: "Engine oil"
+            required: [viscosity, oilbase]
+            unit: "l"
+          - code: FL
+            name: fluid
+            description: "Other fluids"
+            required: [fluidtype]
+            unit: "l"
+          - code: FI
+            name: filter
+            description: "Filters"
+            required: [filtertype, partnumber]
+            unit: "pcs"
+          - code: TY
+            name: tire
+            description: "Tires"
+            required: [season, tiresize]
+            unit: "pcs"
+          - code: BU
+            name: bulb
+            description: "Car bulbs"
+            required: [bulbtype]
+            unit: "pcs"
+          - code: T
+            name: tool
+            description: "Tool"
+            disposable: false
+            required: [toolsubtype]
+        parameters:
+          viscosity:
+            strict: true
+            description: "SAE grade"
+            values: ["0W20", "5W30", "5W40", "10W40"]
+          oilbase:
+            strict: true
+            values: ["SYNTHETIC", "SEMISYNTHETIC", "MINERAL"]
+          fluidtype:
+            strict: true
+            values: ["BRAKE", "COOLANT", "WASHER", "STEERING"]
+          filtertype:
+            strict: true
+            values: ["OIL", "AIR", "FUEL", "CABIN"]
+          partnumber:
+            strict: false
+            maxvaluelength: 15
+            description: "Part number of the manufacturer"
+          season:
+            strict: true
+            values: ["SUMMER", "WINTER", "ALLSEASON"]
+          tiresize:
+            strict: false
+            maxvaluelength: 9
+            description: "Width-profile-rim, for example 205-55R16"
+            values: ["195-65R15", "205-55R16", "225-45R17"]
+          bulbtype:
+            strict: true
+            values: ["H1", "H4", "H7", "W5W", "P21W"]
+          toolsubtype:
+            strict: false
+            maxvaluelength: 10
+            values: ["WRENCH", "JACK", "SOCKET"]
+      resources:
+        - {amount: 40, params: {type: oil, viscosity: 5W30, oilbase: SYNTHETIC}}
+        - {amount: 10, params: {type: fluid, fluidtype: BRAKE}}
+        - {amount: 8, params: {type: filter, filtertype: OIL, partnumber: W712-95}}
+        - {amount: 16, params: {type: tire, season: WINTER, tiresize: 205-55R16}}
+        - {amount: 25, params: {type: bulb, bulbtype: H7}}
+    - name: tailoring
+      code: TA
+      definitions:
+        types:
+          - code: FA
+            name: fabric
+            description: "Fabric from a roll"
+            required: [material, color]
+            unit: "cm"
+            minimalunit: 10
+          - code: TH
+            name: thread
+            description: "Thread on spools"
+            required: [threadtype, color]
+            unit: "pcs"
+          - code: BT
+            name: button
+            description: "Buttons"
+            required: [buttonmaterial, buttonsize, color]
+            unit: "pcs"
+          - code: ZI
+            name: zipper
+            description: "Zippers"
+            required: [zippertype, zipperlength, color]
+            unit: "pcs"
+          - code: NE
+            name: needle
+            description: "Sewing machine needles"
+            required: [needletype, needlesize]
+            unit: "pcs"
+          - code: T
+            name: tool
+            description: "Tool"
+            disposable: false
+            required: [toolsubtype]
+        parameters:
+          material:
+            strict: true
+            values: ["COTTON", "LINEN", "WOOL", "SILK", "POLYESTER", "DENIM"]
+          color:
+            strict: false
+            maxvaluelength: 12
+            values: ["BLACK", "WHITE", "GREY", "NAVY", "RED"]
+          threadtype:
+            strict: true
+            values: ["COTTON", "POLYESTER", "SILK", "ELASTIC"]
+          buttonmaterial:
+            strict: true
+            values: ["PLASTIC", "METAL", "WOOD"]
+          buttonsize:
+            strict: true
+            description: "Diameter in mm"
+            values: ["11", "15", "18", "23"]
+          zippertype:
+            strict: true
+            values: ["CLOSED", "OPEN", "INVISIBLE"]
+          zipperlength:
+            strict: false
+            maxvaluelength: 3
+            description: "Length in cm"
+            values: ["18", "20", "50", "60"]
+          needletype:
+            strict: true
+            values: ["UNIVERSAL", "JERSEY", "JEANS", "LEATHER"]
+          needlesize:
+            strict: true
+            description: "Metric size"
+            values: ["70", "80", "90", "100"]
+          toolsubtype:
+            strict: false
+            maxvaluelength: 10
+            values: ["SCISSORS", "IRON", "MACHINE"]
+      resources:
+        - {amount: 5000, params: {type: fabric, material: COTTON, color: WHITE}}
+        - {amount: 60, params: {type: thread, threadtype: POLYESTER, color: BLACK}}
+        - {amount: 300, params: {type: button, buttonmaterial: PLASTIC, buttonsize: "15", color: NAVY}}
+        - {amount: 45, params: {type: zipper, zippertype: INVISIBLE, zipperlength: "20", color: BLACK}}
+        - {amount: 100, params: {type: needle, needletype: JEANS, needlesize: "90"}}

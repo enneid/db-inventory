@@ -6,6 +6,8 @@ export const resourceGuards = {
   index: isDepartmentUser,
   get: isDepartmentUser,
   create: isSupervisor,
+  update: isSupervisor,
+  delete: isSupervisor,
   push: isDepartmentUser,
   pop: isDepartmentUser,
   set: isSupervisor,

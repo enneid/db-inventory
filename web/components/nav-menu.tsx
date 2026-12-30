@@ -15,6 +15,7 @@ export function NavMenu() {
     <Stack as="nav" gap="1" py="2" pr="2">
       <NavItem to="/"><Trans>Home</Trans></NavItem>
       {can(resourceGuards.index) && <NavItem to="/resources"><Trans>Resources</Trans></NavItem>}
+      <NavItem to="/entries"><Trans>History</Trans></NavItem>
       {can(departmentGuards.index) && <NavItem to="/admin/departments"><Trans>Departments</Trans></NavItem>}
       {can(userGuards.index) && <NavItem to="/admin/users"><Trans>Users</Trans></NavItem>}
     </Stack>

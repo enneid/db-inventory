@@ -1,19 +1,25 @@
-import { Button, Heading, HStack, Stack, Table } from "@chakra-ui/react";
-import { Trans } from "@lingui/react/macro";
+import { Box, Button, Heading, HStack, Stack, Table } from "@chakra-ui/react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "react-router";
 import { EditCell } from "app-components/edit-cell";
 import { useCan } from "app-components/guard";
 import { HeaderContent } from "app-components/header-content";
+import { ListFilters } from "app-components/list-filters";
 import { ResourceList } from "app-components/resource-list";
 import { userDepartment } from "app-libs/roles";
 import { useOwnDepartment } from "app-libs/use-own-department";
 import { ResourceModel } from "app-services/cruds/resource-cruds";
+import { ResourceFilters } from "./filters";
 import { resourceGuards } from "./guards";
+import { STATUS_TEXTS } from "./status-texts";
 
 export function ResourceIndexPage() {
   return (
     <Stack as="section" gap="4" p="4">
-      <HeaderContent><ResourcesHeader /></HeaderContent>
+      <HeaderContent>
+        <Box flex="1"><ListFilters><ResourceFilters /></ListFilters></Box>
+        <ResourcesHeader />
+      </HeaderContent>
       <Heading as="h2" size="lg"><Trans>Resources</Trans></Heading>
       <AccessibleResources />
     </Stack>
@@ -43,18 +49,21 @@ function ResourceHeaderRow() {
       <Table.ColumnHeader><Trans>Code</Trans></Table.ColumnHeader>
       <Table.ColumnHeader><Trans>Department</Trans></Table.ColumnHeader>
       <Table.ColumnHeader textAlign="end"><Trans>Amount</Trans></Table.ColumnHeader>
+      <Table.ColumnHeader><Trans>Status</Trans></Table.ColumnHeader>
       <Table.ColumnHeader />
     </Table.Row>
   )
 }
 
 function ResourceRow({ record }: { record: ResourceModel }) {
+  const { t } = useLingui()
   return (
     <Table.Row>
       <Table.Cell><Link to={String(record.id)}>{record.code}</Link></Table.Cell>
       <Table.Cell>{record.department_code}</Table.Cell>
       <Table.Cell textAlign="end">{record.amount}</Table.Cell>
-      {/* the amount is changed on the show page: the API can not update a resource */}
+      <Table.Cell>{t(STATUS_TEXTS[record.status])}</Table.Cell>
+      {/* the amount is changed on the show page, and not everybody can open the edit page */}
       <EditCell to={String(record.id)} />
     </Table.Row>
   )

@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Field } from "@chakra-ui/react";
+import { Field, VisuallyHidden } from "@chakra-ui/react";
 import { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
 
@@ -9,18 +9,20 @@ export interface FormFieldProps {
   error?: MessageDescriptor
   help?: ReactNode
   required?: boolean
+  // the label is only for screen readers
+  compact?: boolean
   // the input
   children?: ReactNode
 }
 
 // what the inputs built on FormField take besides their own props
-export type InputFieldProps = Omit<FormFieldProps, "children"> & { name: string }
+export type InputFieldProps = Omit<FormFieldProps, "children" | "compact"> & { name: string }
 
 // label, input, help and validation error
-export function FormField({ label, error, help, required, children }: FormFieldProps) {
+export function FormField({ label, error, help, required, compact, children }: FormFieldProps) {
   return (
     <Field.Root required={required} invalid={!!error}>
-      <Field.Label>{label}</Field.Label>
+      {compact ? <VisuallyHidden asChild><Field.Label>{label}</Field.Label></VisuallyHidden> : <Field.Label>{label}</Field.Label>}
       {children}
       {help && <Field.HelperText>{help}</Field.HelperText>}
       <FormFieldError error={error} />

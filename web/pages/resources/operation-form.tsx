@@ -1,5 +1,5 @@
 import { SubmitEvent } from "react";
-import { Button, Heading, HStack, Stack } from "@chakra-ui/react";
+import { Button, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -31,11 +31,12 @@ function useOperationForm({ id, department_id }: ResourceModel) {
   return { operations: OPERATIONS.filter((operation) => can(resourceGuards[operation])), submit, error, running: isPending ? variables.operation : null }
 }
 
-// changes the amount; replaces the edit page, because the API can not update a resource
+// changes the amount, only of an active resource
 export function OperationForm({ resource }: { resource: ResourceModel }) {
   const { operations, submit, error, running } = useOperationForm(resource)
 
   if (!operations.length) return null
+  if (resource.status !== "ACTIVE") return <Text><Trans>Only an active resource can be added and taken</Trans></Text>
   return (
     <Form onSubmit={submit}>
       <Stack gap="4">
@@ -70,5 +71,7 @@ function OperationButton({ operation, running }: { operation: ResourceOperation,
 
 function OperationError({ error }: { error: Error }) {
   if (error instanceof RequestError && error.status === 409) return <ErrorMessage><Trans>There is not enough of this resource</Trans></ErrorMessage>
+  // somebody has just changed the status
+  if (error instanceof RequestError && error.status === 423) return <ErrorMessage><Trans>Only an active resource can be added and taken</Trans></ErrorMessage>
   return <ErrorMessage error={error}><Trans>Could not change the amount</Trans></ErrorMessage>
 }

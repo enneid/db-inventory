@@ -26,7 +26,7 @@ export function DepartmentField(props: DepartmentFieldProps) {
 }
 
 function useDepartments() {
-  const { data: departments = [], isLoadingError, error, refetch } = useService(DepartmentCruds).useIndex()
+  const { data: departments = [], isLoadingError, error, refetch } = useService(DepartmentCruds).useIndex({ limit: -1 })
   return { departments, error: isLoadingError ? error : null, retry: () => { void refetch() } }
 }
 

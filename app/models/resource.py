@@ -5,6 +5,7 @@ from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.models.department import Department
+from app.schemes import ResourceStatus
 from .app_model import AppModel
 from app import descriptors
 
@@ -16,6 +17,7 @@ class ResourceOperation(Enum):
     REPORT = "REPORT"
     LOCK = "LOCK"
     UNLOCK = "UNLOCK"
+    OBSOLETE = "OBSOLETE"
 
 
 class Resource(AppModel):
@@ -27,6 +29,8 @@ class Resource(AppModel):
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id", ondelete="SET NULL"), index=True)
     department: Mapped[Department | None] = relationship("Department")
     amount: Mapped[int] = mapped_column(index=True, default=0)
+    description: Mapped[str | None] = mapped_column(String(500))
+    status: Mapped[str] = mapped_column(String(20), index=True, default=ResourceStatus.ACTIVE.value, server_default=ResourceStatus.ACTIVE.value)
     jsondata: Mapped[dict] = mapped_column(MutableDict.as_mutable(JSON), default=dict)
 
     @property
@@ -36,3 +40,7 @@ class Resource(AppModel):
     @validates('code', 'params')
     def convert_upper(self, key, value):
         return value.upper()
+
+    @validates('status')
+    def convert_status(self, key, value):
+        return ResourceStatus(value).value

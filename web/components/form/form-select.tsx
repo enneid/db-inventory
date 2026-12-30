@@ -17,16 +17,18 @@ interface FormSelectProps<O extends SelectValue, V> extends InputFieldProps, Val
   // value with onChange, or only defaultValue; null is the empty option
   value?: O | null
   defaultValue?: O
+  // small and without a visible label, for the header; needs a placeholder
+  compact?: boolean
 }
 
-export function FormSelect<O extends SelectValue, V = O | null>({ name, options, placeholder, value, defaultValue, transform, validate, onChange, error, ...field }: FormSelectProps<O, V>) {
+export function FormSelect<O extends SelectValue, V = O | null>({ name, options, placeholder, value, defaultValue, transform, validate, onChange, compact, error, ...field }: FormSelectProps<O, V>) {
   const first = placeholder ? null : options[0]?.value ?? null
   // the DOM has only strings, so the original value is taken from the options
   const read = (element: HTMLSelectElement) => options.find((option) => String(option.value) === element.value)?.value ?? null
   const input = useFieldValue({ name, value, initial: defaultValue ?? first, read, transform, validate, onChange, error })
   return (
-    <FormField {...field} error={input.error}>
-      <NativeSelect.Root>
+    <FormField {...field} compact={compact} error={input.error}>
+      <NativeSelect.Root size={compact ? "xs" : undefined}>
         <NativeSelect.Field
           {...input.inputProps}
           value={value === null ? "" : value}

@@ -23,6 +23,7 @@ export type { FormErrors } from "./_form-context";
 //
 //   <FormText name="code" label="Code" transform={(text) => text.trim()} suggestions={["CEDAR", "BEECH"]} />
 //   <FormText name="password" label="Password" type="password" />
+//   <FormText compact name="search" label="Search" placeholder="Search" />   // small, the label is hidden; also in FormSelect
 //   <FormNumber name="amount" label="Amount" min={0} validate={(amount) => amount > 100 ? msg`Too much` : undefined} />
 //   <FormCheckbox name="active" label="Active" defaultValue />
 //   <FormSelect

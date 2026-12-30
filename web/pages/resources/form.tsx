@@ -11,6 +11,7 @@ import { NewResource, ResourceModel } from "app-services/cruds/resource-cruds";
 import { ResourceProblem, ResourceValidator } from "app-services/resource-validator";
 import { useService } from "app-web/registry";
 import { DepartmentField } from "./department-field";
+import { DescriptionField } from "./description-field";
 import { RULE_TEXTS } from "./rule-texts";
 import { TypeFields } from "./type-fields";
 
@@ -71,6 +72,7 @@ export function ResourceForm({ values, isSaving, error, onSave, cancelTo }: Reso
         <DepartmentField value={departmentId} onChange={selectDepartment} error={errorOf("department_id")} />
         <TypeFields query={definitions} type={type} typeName={typeName} onTypeChange={setTypeName} errorOf={errorOf} />
         <FormNumber required name="amount" label={<><Trans>Amount</Trans>{type?.unit && ` (${type.unit})`}</>} min={0} defaultValue={values.amount} />
+        <DescriptionField defaultValue={values.description} />
         <HStack>
           <Button type="submit" size="sm" loading={isSaving} disabled={!canSave}><Trans>Save</Trans></Button>
           <Button asChild size="sm" variant="outline"><Link to={cancelTo}><Trans>Cancel</Trans></Link></Button>

@@ -4,6 +4,7 @@ import { Guard } from "app-components/guard";
 import { userDepartment } from "app-libs/roles";
 import { ResourceCruds } from "app-services/cruds/resource-cruds";
 import { ResourceDraftPage } from "./draft-page";
+import { ResourceEditPage } from "./edit-page";
 import { resourceGuards } from "./guards";
 import { ResourceIndexPage } from "./index-page";
 import { ResourceShowPage } from "./show-page";
@@ -16,6 +17,9 @@ export const resourceRoutes = (
     </Route>
     <Route element={<Guard role={resourceGuards.create} source={userDepartment} />}>
       <Route path="draft" element={<ResourceDraftPage />} />
+    </Route>
+    <Route element={<Guard role={resourceGuards.update} source={userDepartment} />}>
+      <Route path=":id/edit" element={<ResourceEditPage />} />
     </Route>
   </Route>
 )

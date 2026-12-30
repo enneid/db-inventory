@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Link, useParams } from "react-router";
 import { useCrud } from "app-components/crud-scope";
 import { ErrorMessage } from "app-components/error-message";
+import { EntryHistory } from "app-pages/entries";
 import { DepartmentModel } from "app-services/cruds/department-cruds";
 
 function useDepartmentShowPage() {
@@ -37,6 +38,7 @@ function DepartmentDetails({ department }: { department: DepartmentModel }) {
         <Button asChild size="sm"><Link to="edit"><Trans>Edit</Trans></Link></Button>
         <Button asChild size="sm" variant="outline"><Link to=".."><Trans>Back to the list</Trans></Link></Button>
       </HStack>
+      <EntryHistory params={{ department_id: department.id }} hide={["department"]} source={() => department.id} />
     </Stack>
   )
 }

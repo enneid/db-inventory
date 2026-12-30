@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Link, useParams } from "react-router";
 import { useCrud } from "app-components/crud-scope";
 import { ErrorMessage } from "app-components/error-message";
+import { EntryHistory } from "app-pages/entries";
 import { UserModel } from "app-services/cruds/user-cruds";
 
 function useUserShowPage() {
@@ -42,6 +43,7 @@ function UserDetails({ user }: { user: UserModel }) {
         <Button asChild size="sm" variant="outline"><Link to="password"><Trans>Change password</Trans></Link></Button>
         <Button asChild size="sm" variant="outline"><Link to=".."><Trans>Back to the list</Trans></Link></Button>
       </HStack>
+      <EntryHistory params={{ user_id: user.id }} hide={["user"]} source={() => user.department_id ?? null} />
     </Stack>
   )
 }

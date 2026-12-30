@@ -2,6 +2,7 @@
 import 'app-stylesheets/App.scss'
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { adminRoutes } from './pages/admin/routes';
+import { entryRoutes } from './pages/entries';
 import { resourceRoutes } from './pages/resources';
 import { LandingPage } from './pages/landing-page';
 import { Layout } from './pages/layout';
@@ -20,6 +21,7 @@ export function App(){
           <Route path="/" element={<ConfigGate><AuthGate><Layout/></AuthGate></ConfigGate>}>
             <Route index element={<LandingPage />} />
             {resourceRoutes}
+            {entryRoutes}
             {adminRoutes}
             <Route path="profile" element={<UserProfilePage />} />
             <Route path="*" element={<NoPage />} />

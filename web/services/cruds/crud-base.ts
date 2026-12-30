@@ -1,5 +1,5 @@
 import { Disposable, InjectionToken } from "tsyringe";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { UrlProvider } from "app-services/url-provider";
 import { RequestService } from "app-services/request-service";
 
@@ -16,11 +16,14 @@ export abstract class CrudBase<T extends { id: Id }, C = Omit<T, "id">> implemen
   // use* are hooks: call them only at the top level of a component or another hook.
   // fetch* are plain requests and can be called anywhere.
 
+  // the API gives 100 records without limit, and all of them with limit: -1
   useIndex(params: Record<string, unknown> = {}) {
     return useQuery({
       queryKey: this.queryKey("index", params),
       queryFn: ({signal}) => this.fetchIndex(params, signal),
-      refetchInterval: 10_000 
+      refetchInterval: 10_000,
+      // the old page stays on the screen until the new one is loaded
+      placeholderData: keepPreviousData
     })
   }
 
@@ -31,7 +34,9 @@ export abstract class CrudBase<T extends { id: Id }, C = Omit<T, "id">> implemen
   useCount(params: Record<string, unknown> = {}) {
     return useQuery({
       queryKey: this.queryKey("count", params),
-      queryFn: ({signal}) => this.fetchCount(params, signal)
+      queryFn: ({signal}) => this.fetchCount(params, signal),
+      refetchInterval: 10_000,
+      placeholderData: keepPreviousData
     })
   }
 
@@ -101,7 +106,8 @@ export abstract class CrudBase<T extends { id: Id }, C = Omit<T, "id">> implemen
     const invalidate = this.useInvalidate()
     return useMutation({
       mutationFn: (id: Id) => this.fetchRemove(id),
-      onSuccess: invalidate
+      // not awaited: the page of the deleted record would wait for its 404 before leaving
+      onSuccess: () => { void invalidate() }
     })
   }
 

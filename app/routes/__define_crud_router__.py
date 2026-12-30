@@ -1,5 +1,5 @@
 import typing
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, create_model
 from app.authentication import get_current_user
 from app.cruds.base_cruds import BaseCruds
@@ -22,16 +22,24 @@ def no_department() -> int | None:
     return None
 
 
-def require_guard(role: type[Role], source=no_department):
+def no_owner() -> int | None:
+    return None
+
+
+def require_guard(role: type[Role], source=no_department, owner=no_owner):
+    """The user needs the role in the department from `source`, or is the user whose id `owner` returns."""
     def guard(user: User = Depends(get_current_user),
-              department_id: int | None = Depends(source)):
+              department_id: int | None = Depends(source),
+              owner_id: int | None = Depends(owner)):
+        if owner_id is not None and owner_id == user.id: return
         if not role().check_role(user, department_id):
             raise PermissionDenied("permission denied")
     return Depends(guard)
 
 def __guard_for(action: str, roles: dict[str, tuple(type[Role], callable)]):
-    role, source = roles.get(action) or roles.get("default") or (AdminRole, no_department)
-    return require_guard(role, source)
+    # (role, source) or (role, source, owner)
+    guard = roles.get(action) or roles.get("default") or (AdminRole, no_department)
+    return require_guard(*guard)
      
 
 
@@ -40,7 +48,11 @@ def __guard_for(action: str, roles: dict[str, tuple(type[Role], callable)]):
 
 def __partial_scheme__(scheme: type[SchemeBase]) -> type[SchemeBase]:
     """Scheme for update: every field may be omitted, and the id comes only from the path."""
-    fields = {name: (field.annotation, None) for name, field in scheme.model_fields.items() if name != "id"}
+    def annotation(field):
+        # metadata has the limits, such as max_length
+        return typing.Annotated[field.annotation, *field.metadata] if field.metadata else field.annotation
+
+    fields = {name: (annotation(field), None) for name, field in scheme.model_fields.items() if name != "id"}
     return create_model(f"{scheme.__name__}Update", __base__=SchemeBase, **fields)
 
 
@@ -64,13 +76,13 @@ def __define_crud_router__(name: str,
 
     if("index" not in exclude):
         @router.get("/", response_model=typing.List[__record_scheme__], dependencies=[__guard_for("index", roles)] )
-        def get_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int =100, offset: int=0, params = Depends(__index_params__)):
+        def get_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int = Query(100, ge=-1), offset: int = Query(0, ge=0), params = Depends(__index_params__)):
             return cruds.get_records(limit=limit, offset=offset, **params.model_dump() )
 
     if("count" not in exclude):
         @router.get("/count", dependencies=[__guard_for("index", roles)])
-        def count_items(cruds: __cruds__=Depends(cruds_dependecy), limit: int =100, offset: int=0, params = Depends(__index_params__)):
-                return cruds.count_records(limit=limit, offset=offset, **params.model_dump() )           
+        def count_items(cruds: __cruds__=Depends(cruds_dependecy), params = Depends(__index_params__)):
+                return cruds.count_records(**params.model_dump())
 
     if("create" not in exclude):
         @router.post("/", dependencies=[__guard_for("create", roles)], response_model=__record_scheme__)

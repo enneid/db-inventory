@@ -23,6 +23,8 @@
     "index": "department_user",
     "get": "department_user",
     "create": "supervisor",
+    "update": "supervisor",
+    "delete": "supervisor",
     "push": "department_user",
     "pop": "department_user",
     "set": "supervisor"
@@ -39,5 +41,8 @@
     "create": "admin",
     "update": "admin",
     "change_password": "admin"
+  },
+  "entries": {
+    "index": "supervisor"
   }
 }

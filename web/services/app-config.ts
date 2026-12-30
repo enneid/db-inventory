@@ -62,6 +62,7 @@ export interface ApiConfig extends ActionTemplates {
             set_path: string
             set_method: HttpMethod
         }
+        entries: ApiResourceConfig
     }
 }
 

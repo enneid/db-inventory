@@ -4,7 +4,6 @@ import typing
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 from app.errors import RecordNotFound
-from app.libs.dict_helper import popattr
 
 from app.models.app_model import AppModel
 from app.models.user import User
@@ -49,8 +48,9 @@ class BaseCruds[M: AppModel]:
         self._record = rec
         if rec is not None: self._record_id = rec.id             
         
-    def get_records(self, **params) -> typing.Sequence[M]:
-        return self.db.scalars(self.prepare_query(**params)).all()
+    def get_records(self, limit: int = 100, offset: int = 0, **params) -> typing.Sequence[M]:
+        """One page of the records; limit=-1 gives all of them."""
+        return self.db.scalars(self.limit_query(self.prepare_query(**params), limit, offset)).all()
 
     def find_record(self, record_id: int | None = None) -> M:
         record_id = record_id or self.record_id
@@ -66,10 +66,11 @@ class BaseCruds[M: AppModel]:
         return query
 
     def order_query(self, query: Select, **params):   
-        return query.order_by(self.__model__.updated_at)   
+        # with the id the order is always the same, so a record is never on two pages
+        return query.order_by(self.__model__.updated_at, self.__model__.id)
 
-    def limit_query(self, query: Select, skip: int = 0, limit: int = 100, **params  ):
-        query = query.offset(skip)
+    def limit_query(self, query: Select, limit: int = 100, offset: int = 0):
+        query = query.offset(offset)
         if(limit != -1): query = query.limit(limit)
         return query
 
@@ -77,12 +78,11 @@ class BaseCruds[M: AppModel]:
         return query
 
     def count_records(self, **params):
-        popattr(params, "skip")
-        popattr(params, "limit")
-        query = self.prepare_query(**params, skip=0, limit=-1)
+        """Number of the records on all pages."""
+        query = self.prepare_query(**params)
         return self.db.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
 
-    def prepare_query(self, query: Select | None = None,  preload = [], skip: int = 0, limit: int = 100, **params):
+    def prepare_query(self, query: Select | None = None,  preload = [], **params):
         if(query is None): query = self.query()
         query = self.filter_query(query, **params)
         query = self.order_query(query, **params)

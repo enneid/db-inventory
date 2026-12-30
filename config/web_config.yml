@@ -55,5 +55,7 @@ api:
       pop_method: "put"
       set_path: "%{crud_member_path}/set"
       set_method: "put"
+    entries:
+      resource: "entries"
 
   

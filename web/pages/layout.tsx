@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Flex, Grid, GridItem } from '@chakra-ui/react';
+import { Flex, Grid, GridItem } from '@chakra-ui/react';
 import { Outlet } from 'react-router';
 import { HeaderSlotContext } from 'app-components/header-content';
 import { NavMenu } from 'app-components/nav-menu';
@@ -30,7 +30,7 @@ export function Layout() {
           <GridItem pl='2' bg='gray.300' area={'header'}>
               <Flex h='100%' align='center' justify='space-between' pr='2'>
                   Header
-                  <Box ref={setHeaderSlot} flex='1' px='4' />
+                  <Flex ref={setHeaderSlot} flex='1' minW='0' align='center' gap='4' px='4' />
                   <UserMenu />
               </Flex>
           </GridItem>

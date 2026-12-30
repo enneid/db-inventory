@@ -1,9 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Lifecycle, scoped } from "tsyringe";
 import { UrlProvider } from "app-services/url-provider";
 import { RequestService } from "app-services/request-service";
 import { ResourceParams } from "app-services/resource-validator";
 import { CrudBase, Id } from "./crud-base";
+
+// only ACTIVE lets the amount change, only OBSOLETE can be deleted
+export type ResourceStatus = "ACTIVE" | "OBSOLETE" | "LOCKED"
 
 export interface ResourceModel {
   id: number
@@ -13,12 +16,15 @@ export interface ResourceModel {
   amount: number
   department_id: number | null
   department_code: string | null
+  description: string | null
+  status: ResourceStatus
 }
 
 export interface NewResource {
   department_id: number
   amount: number
   params: ResourceParams
+  description?: string | null
 }
 
 export type ResourceOperation = "push" | "pop" | "set"
@@ -45,7 +51,7 @@ export class ResourceCruds extends CrudBase<ResourceModel, NewResource> {
     super(urls, requests)
   }
 
-  // the API can not update a resource, only change its amount: see useOperation
+  // only description and status can be updated; the amount changes with useOperation
   fetchEdit(id: Id, signal?: AbortSignal): Promise<ResourceModel> {
     return this.fetchShow(id, signal)
   }
@@ -56,11 +62,16 @@ export class ResourceCruds extends CrudBase<ResourceModel, NewResource> {
 
   // push adds, pop takes, set replaces the amount
   useOperation() {
+    const client = useQueryClient()
     const invalidate = this.useInvalidate()
     return useMutation({
       mutationFn: ({id, operation, data}: {id: Id, operation: ResourceOperation, data: OperationData}) => this.fetchOperation(id, operation, data),
       // also after an error: it often means that somebody else has changed the amount
-      onSettled: invalidate
+      onSettled: () => Promise.all([
+        invalidate(),
+        // each operation adds an entry
+        client.invalidateQueries({queryKey: [this.module, "entries"]})
+      ])
     })
   }
 

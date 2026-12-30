@@ -10,7 +10,7 @@ interface DepartmentSelectProps {
 }
 
 function useDepartmentSelect({ currentId, currentCode }: DepartmentSelectProps) {
-  const { data: departments = [], isLoadingError, error, refetch } = useService(DepartmentCruds).useIndex()
+  const { data: departments = [], isLoadingError, error, refetch } = useService(DepartmentCruds).useIndex({ limit: -1 })
   const options = departments.map(({ id, code, name }) => ({ value: id, label: `${code} – ${name}` }))
   // the current department is there also before the list is loaded, so saving never clears it by accident
   if (currentId && !options.some(({ value }) => value === currentId)) {

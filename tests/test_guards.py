@@ -243,6 +243,20 @@ def test_resource_operations(login_as, db, own, foreign, operation, role, own_st
         assert client.put(path, json={"amount": 1}).status_code == status
 
 
+@pytest.mark.parametrize("method, role, own_status, foreign_status", [
+    (method, *access) for method in ["update", "delete"] for access in access_to(method)
+])
+def test_resource_update_and_delete(login_as, db, own, foreign, method, role, own_status, foreign_status):
+    client = login_as(role, own.id)
+    for department, status in [(own, own_status), (foreign, foreign_status)]:
+        resource = resource_of(db, department)
+        resource.status = "OBSOLETE"  # only such a resource can be deleted
+        db.flush()
+        path = f"/resources/{resource.id}"
+        response = client.put(path, json={"description": "test"}) if method == "update" else client.delete(path)
+        assert response.status_code == status
+
+
 @pytest.mark.parametrize("role, own_status, foreign_status", SUPERVISOR_ACCESS)
 def test_department_definitions(login_as, own, foreign, role, own_status, foreign_status):
     client = login_as(role, own.id)

@@ -173,3 +173,16 @@ it('has typed values', () => {
   ]
   expect(fields).toHaveLength(5)
 })
+
+describe('compact', () => {
+  it('hides the label, but the input still has it', () => {
+    setup(<>
+      <FormText compact name="text" label="Code" placeholder="Search" />
+      <FormSelect compact name="select" label="Department" placeholder="All" options={NUMBERS} />
+    </>)
+    expect(screen.getByLabelText('Code')).toBe(input('text'))
+    expect(screen.getByLabelText('Department')).toBe(input('select'))
+    expect(screen.getByText('Code')).toHaveStyle({ position: 'absolute' })
+    expect(input('text').placeholder).toBe('Search')
+  })
+})

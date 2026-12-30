@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import schemes
 from app.cruds import ResourceCruds
-from app.cruds.resource_cruds import NotEnoughResource
+from app.cruds.resource_cruds import NotEnoughResource, ResourceNotActive
 from app.models import Department, Entry, Resource
 from app.models.resource import ResourceOperation
 from app.services.resource_setup import InvalidResourceParam
@@ -60,7 +60,7 @@ def test_create_adds_initial_set_entry(db, cruds, department):
     resource = create(cruds, department, amount=7)
 
     [entry] = entries_of(db, resource)
-    assert (entry.operation, entry.amount, entry.message) == ("SET", 7, "initial")
+    assert (entry.operation, entry.amount, entry.message) == ("SET", 7, "")
     assert (entry.resource_code, entry.department_code) == ("TST/SW/CEDAR/2X4", "TST")
 
 
@@ -144,17 +144,28 @@ def test_remove_not_supported(db, resource):
         operate(db, resource, ResourceOperation.REMOVE, 1)
 
 
-def test_operation_adds_entry_with_default_message(db, resource):
+def test_operation_adds_entry_without_message(db, resource):
     operate(db, resource, ResourceOperation.PUSH, 3)
 
     entry = entries_of(db, resource)[-1]
     assert (entry.operation, entry.amount, entry.username) == ("PUSH", 3, "ANONYMOUS")
-    assert entry.message == "Resource TST/SW/CEDAR/2X4 from TEST CARPENTRY has been pushed by anonymous with amount 3"
+    assert entry.message == ""
 
 
 def test_operation_keeps_custom_message(db, resource):
     operate(db, resource, ResourceOperation.PUSH, 3, "  delivery  ")
     assert entries_of(db, resource)[-1].message == "delivery"
+
+
+@pytest.mark.parametrize("operation", [ResourceOperation.PUSH, ResourceOperation.POP, ResourceOperation.SET])
+@pytest.mark.parametrize("status", ["OBSOLETE", "LOCKED"])
+def test_only_active_resource_changes_amount(db, resource, status, operation):
+    resource.status = status
+    db.flush()
+    with pytest.raises(ResourceNotActive):
+        operate(db, resource, operation, 1)
+    assert resource.amount == 5
+    assert len(entries_of(db, resource)) == 1  # only the initial one
 
 
 # --- HTTP /resources (admin) ----------------------------------------------
@@ -267,3 +278,75 @@ def test_http_definitions_empty(admin, db):
 
 def test_http_definitions_missing_department(admin):
     assert admin.get("/departments/999999/definitions").status_code == 404
+
+
+# --- HTTP: description, status and deleting ---------------------------------
+
+@pytest.fixture
+def path(admin, department) -> str:
+    return f"/resources/{post_resource(admin, department).json()['id']}"
+
+
+def operations(db, code="TST/SW/CEDAR/2X4") -> list[str]:
+    return list(db.scalars(select(Entry.operation).where(Entry.resource_code == code).order_by(Entry.id)))
+
+
+def test_new_resource_is_active(admin, department):
+    body = {"amount": 1, "department_id": department.id, "params": CEDAR_2X4, "description": "from the old shelf"}
+    created = admin.post("/resources/", json=body).json()
+    assert (created["status"], created["description"]) == ("ACTIVE", "from the old shelf")
+
+
+def test_update_changes_only_description_and_status(admin, db, path):
+    response = admin.put(path, json={"description": "new", "status": "LOCKED", "amount": 99, "code": "X", "department_id": 1})
+
+    assert response.status_code == 200
+    changed = response.json()
+    assert (changed["description"], changed["status"]) == ("new", "LOCKED")
+    assert (changed["amount"], changed["code"]) == (5, "TST/SW/CEDAR/2X4")
+    assert admin.put(path, json={"description": None}).json()["description"] is None
+
+
+@pytest.mark.parametrize("body", [{"status": "wrong"}, {"status": None}, {"description": "x" * 501}])
+def test_update_rejects_wrong_values(admin, path, body):
+    assert admin.put(path, json=body).status_code == 422
+
+
+def test_status_changes_are_in_the_history(admin, db, path):
+    for status in ["LOCKED", "LOCKED", "ACTIVE", "OBSOLETE"]:
+        assert admin.put(path, json={"status": status, "description": status}).status_code == 200
+    # the second LOCKED changes nothing
+    assert operations(db) == ["SET", "LOCK", "UNLOCK", "OBSOLETE"]
+
+
+@pytest.mark.parametrize("status, expected", [("ACTIVE", 200), ("OBSOLETE", 423), ("LOCKED", 423)])
+def test_http_operation_needs_active_resource(admin, path, status, expected):
+    admin.put(path, json={"status": status})
+    for operation in ["push", "pop", "set"]:
+        assert admin.put(f"{path}/{operation}", json={"amount": 1}).status_code == expected
+
+
+@pytest.mark.parametrize("status", ["ACTIVE", "LOCKED"])
+def test_only_obsolete_resource_can_be_deleted(admin, path, status):
+    admin.put(path, json={"status": status})
+    assert admin.delete(path).status_code == 409
+    assert admin.get(path).status_code == 200
+
+
+def test_delete_keeps_the_history(admin, db, path):
+    admin.put(path, json={"status": "OBSOLETE"})
+
+    assert admin.delete(path).status_code == 200
+    assert admin.get(path).status_code == 404
+    assert operations(db) == ["SET", "OBSOLETE", "REMOVE"]
+    db.expire_all()
+    assert set(db.scalars(select(Entry.resource_id).where(Entry.resource_code == "TST/SW/CEDAR/2X4"))) == {None}
+
+
+def test_delete_after_the_department_is_gone(admin, db, department, path):
+    admin.put(path, json={"status": "OBSOLETE"})
+    assert admin.delete(f"/departments/{department.id}").status_code == 200
+    db.expire_all()
+
+    assert admin.delete(path).status_code == 200
+    assert db.scalars(select(Entry.department_code).where(Entry.operation == "REMOVE").order_by(Entry.id.desc())).first() == "TST"
