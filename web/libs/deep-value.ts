@@ -1,5 +1,31 @@
 import { each, isArray, isObject } from "lodash";
 
+// Explicitly declared keys only: index signatures ([key: string], [key: `${string}_path`]) are skipped,
+// because they would make DeepPath accept misspelled paths.
+type DeclaredKey<T> = keyof {
+    [K in keyof T as K extends string ? ({} extends Record<K, 1> ? never : K) : never]: T[K]
+} & string
+
+// Depth limit: Shallower[5] is 4, ..., Shallower[1] is never, which ends the recursion
+type Shallower = [never, never, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+export type PathDepth = 1|2|3|4|5|6|7|8|9|10
+
+// Dot-separated path to any declared value: "api" | "api.root" | "api.root.host" | ...
+// MaxDepth is the highest number of segments; it makes self-referencing types (department <-> user) usable.
+// Every path is listed by the compiler, so for wide types such as HTMLElement use a low limit (1-2).
+export type DeepPath<T, MaxDepth extends PathDepth = 5> =
+    [MaxDepth] extends [never] ? never :
+    T extends readonly any[] | ((...args: any[]) => any) ? never :
+    T extends object ? {
+        [K in DeclaredKey<T>]: K | `${K}.${DeepPath<NonNullable<T[K]>, Shallower[MaxDepth]>}`
+    }[DeclaredKey<T>] : never
+
+// Type of the value found at the given DeepPath
+export type DeepPathValue<T, P extends string> =
+    P extends keyof T ? T[P] :
+    P extends `${infer K}.${infer Rest}` ? (K extends keyof T ? DeepPathValue<NonNullable<T[K]>, Rest> : never) :
+    never
+
 export function DeepPick(obj: Object, keys: string[], separator?: string){
     separator = separator || ".";
     let result = {};

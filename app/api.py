@@ -9,6 +9,7 @@ from app.setup.fastapi import app, db_session
 from app.routes import department_router, entry_router, resource_router, user_router
 from app.authentication import auth_router
 from app.errors import register_error_handlers
+from app.setup.settings import auth
 
 
 # origins = [
@@ -30,13 +31,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 
-origins = [
-    # "http://localhost.tiangolo.com",
-    # "https://localhost.tiangolo.com",
-    # "http://localhost",
-    # "http://localhost:8080",
-    "*"
-]
+# Never "*": together with allow_credentials it lets any page send requests with the user's cookies.
+origins = [origin.strip() for origin in auth["allowed_origins"].split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,8 +1,3 @@
-import { BaseComponent } from "../components/base-component";
-
-export class UserProfile extends BaseComponent {
-
-    draw(){
-        return <div>USER PROFILE</div>
-    }
+export function UserProfile() {
+  return <div>USER PROFILE</div>
 }

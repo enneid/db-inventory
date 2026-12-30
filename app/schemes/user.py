@@ -10,7 +10,7 @@ class UserBase(SchemeBase):
     username: str
     role: str
     jsondata: dict
-    department_id: int
+    department_id: typing.Optional[int] = None
    
 class UserCreate(UserBase):
     password: str

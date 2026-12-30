@@ -1,31 +1,29 @@
 import { inject, injectable, singleton } from 'tsyringe';
-import { ServiceBase } from './service-base';
 import { RequestService } from './request-service';
 import { DeepValue } from '../libs/deep-value';
-import { PromiseStatic } from "../libs/promise-static";
-import { SimpleType, EvalSimpleValues } from "../libs/utils";
+import { SimpleType, SimpleTypes, EvalSimpleValues } from "../libs/utils";
+import { AppConfig, ConfigPath, ConfigValue } from './app-config';
 
 @singleton()
 // @injectable()
-export class ConfigService extends ServiceBase{
+export class ConfigService {
     constructor(public requests: RequestService){
-        super(false);
-        this.waitfor.push(requests)
-        this.init()
     }
 
-    load(){
-        return this.requests.fetch("/config/config.json").then((c)=>this.config = c)
+    config:  AppConfig
+
+    // called once by ConfigGate, before anything reads the config
+    async load(){
+        return this.config = await this.requests.fetch<AppConfig>(`${import.meta.env.BASE_URL}config/config.json`)
     }
 
-   
-    protected _loadedpromise = new PromiseStatic<Object>()
-    config:  Object
-
-    getConfig<T = any>(path: string, default_value?: T, simpletype?: SimpleType){
-        if(!this.isloaded) throw new Error("not loaded")
-        let val =  <T>DeepValue(this.config || {}, path)
-        return <T>(val  == void 0 ? default_value : (eval ? EvalSimpleValues(simpletype, val) : val) );
+    // with simpletype the raw value is converted, e.g. "true" -> true
+    getConfig<P extends ConfigPath, S extends SimpleType>(path: P, default_value: SimpleTypes[S], simpletype: S): SimpleTypes[S]
+    getConfig<P extends ConfigPath>(path: P, default_value?: ConfigValue<P>): ConfigValue<P>
+    getConfig(path: ConfigPath, default_value?: any, simpletype?: SimpleType): any{
+        if(!this.config) throw new Error("config not loaded")
+        let val = DeepValue(this.config, path)
+        return val == void 0 ? default_value : EvalSimpleValues(simpletype, val)
     }
 
 }

@@ -1,5 +1,11 @@
+import re
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+
+# PostgreSQL error code
+UNIQUE_VIOLATION = "23505"
 
 
 class AppError(Exception):
@@ -9,6 +15,10 @@ class AppError(Exception):
 
 class PermissionDenied(AppError):
     status_code = status.HTTP_403_FORBIDDEN
+
+
+class RecordNotFound(AppError, LookupError):
+    status_code = status.HTTP_404_NOT_FOUND
 
 
 def app_error_handler(request: Request, error: AppError) -> JSONResponse:
@@ -23,6 +33,15 @@ def resource_error_handler(request: Request, error: AppError) -> JSONResponse:
     return JSONResponse(status_code=error.status_code, content={"detail": problems})
 
 
+def integrity_error_handler(request: Request, error: IntegrityError) -> JSONResponse:
+    if getattr(error.orig, "pgcode", None) != UNIQUE_VIOLATION:
+        raise error
+    # e.g. "Key (code)=(CA) already exists."; the wording depends on the language of the server
+    match = re.search(r"\((.+?)\)=\((.*)\)", error.orig.diag.message_detail or "")
+    detail = f"{match[1]} {match[2]} already exists" if match else "record already exists"
+    return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": detail})
+
+
 def register_error_handlers(app: FastAPI) -> None:
     # the handler of the most specific class wins, so InvalidResourceParam
     # (a subclass of AppError) gets resource_error_handler instead of app_error_handler
@@ -30,3 +49,4 @@ def register_error_handlers(app: FastAPI) -> None:
 
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(InvalidResourceParam, resource_error_handler)
+    app.add_exception_handler(IntegrityError, integrity_error_handler)

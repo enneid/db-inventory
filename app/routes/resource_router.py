@@ -22,11 +22,16 @@ def resource_department(cruds = Depends(cruds_dependency)) -> int | None:
 def param_department_id(department_id: int | None = None):
     return department_id
 
+# The guard must check the department from the body, the one the resource is created in.
+# The argument has to be named like in create_item: otherwise FastAPI expects two separate bodies.
+def created_department(params: ResourceCreate) -> int:
+    return params.department_id
+
 
 guards = {
     "default": (DepartmentUserRole, resource_department),
     "index": (DepartmentUserRole, param_department_id),
-    "create": (SupervisorRole, param_department_id) 
+    "create": (SupervisorRole, created_department) 
 }
 action_guard =require_guard(DepartmentUserRole, resource_department)
 

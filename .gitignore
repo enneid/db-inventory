@@ -132,6 +132,11 @@ dmypy.json
 
 node_modules/
 dist/
+logs/
+!logs/.keep
 public/config
 # Claude Code local settings
 .claude/settings.local.json
+
+.DS_Store
+**/.DS_Store

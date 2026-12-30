@@ -7,4 +7,5 @@ from .__define_crud_router__ import __define_crud_router__
 class IndexParams(BaseModel):
     department_id: typing.Optional[int] = None
 
-entry_router = __define_crud_router__("entries", EntryCruds, IndexParams, Entry, EntryBase)
+# entries are the audit log, so they can not be updated
+entry_router = __define_crud_router__("entries", EntryCruds, IndexParams, Entry, EntryBase, exclude=["update"])

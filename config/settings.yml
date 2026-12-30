@@ -10,7 +10,15 @@ database:
 secret_keys: 
   secret: !ENV ${DB_INVENTORY_SECRET_KEY:db_secret}
 auth:
-  token_expire_minutes: !ENV ${DB_INVENTORY_TOKEN_EXPIRE_MINUTES:60}
+  # a client with cookies refreshes the access token on its own (POST /auth/refresh)
+  token_expire_minutes: !ENV ${DB_INVENTORY_TOKEN_EXPIRE_MINUTES:15}
+  refresh_token_expire_days: !ENV ${DB_INVENTORY_REFRESH_TOKEN_EXPIRE_DAYS:7}
+  # false lets scripts of the page read the access token: only for development
+  cookie_httponly: !ENV ${DB_INVENTORY_COOKIE_HTTPONLY:true}
+  # true in production: cookies are sent only over https
+  cookie_secure: !ENV ${DB_INVENTORY_COOKIE_SECURE:false}
+  # addresses of the web client, separated by commas
+  allowed_origins: !ENV ${DB_INVENTORY_ALLOWED_ORIGINS:http://localhost:15173}
 logger:
   filename: logs/log.log
   filelevel: DEBUG
@@ -18,4 +26,4 @@ logger:
   handlers: [file, console]
 server:
   host: !ENV ${DB_INVENTORY_API_HOST:0.0.0.0}
-  port: !ENV ${DB_INVENTORY_API_HOST:8000}   
+  port: !ENV ${DB_INVENTORY_API_PORT:8000}   

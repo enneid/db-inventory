@@ -2,7 +2,15 @@
 
 
 import { map } from "lodash";
-export type SimpleType = "number"|"float"|"string"|"boolean"|"object"|"any"
+export interface SimpleTypes {
+    number: number
+    float: number
+    string: string
+    boolean: boolean
+    object: object
+    any: any
+}
+export type SimpleType = keyof SimpleTypes
 export function EvalSimpleValues<T =any>(simpletype: SimpleType, val: any){
     if(val == void 0) return <T>val;
     if(simpletype == 'number') val = parseInt(<string>val);

@@ -1,41 +1,49 @@
-import { Grid, GridItem } from '@chakra-ui/react';
-import { Link, Outlet } from 'react-router-dom';
-import { BaseComponent } from '../components/base-component';
-export class Layout extends BaseComponent {
+import { useState } from 'react';
+import { Box, Flex, Grid, GridItem } from '@chakra-ui/react';
+import { Outlet } from 'react-router';
+import { HeaderSlotContext } from '../components/header-content';
+import { NavMenu } from '../components/nav-menu';
+import { UserMenu } from '../components/user-menu';
 
+function useLayout() {
+  // state instead of a ref, so that pages render again when the element appears
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
+  return { headerSlot, setHeaderSlot }
+}
 
-    draw(){
-        // console.log("AAAAAAAAA", this.context)
-        return (
-            <Grid
-                templateAreas={`"header header"
-                  "nav main"
-                  "nav footer"`}
-                gridTemplateRows={'50px 1fr 30px'}
-                gridTemplateColumns={'150px 1fr'}
-                h='90vh'
-                w='60vw'
-                gap='1'
-                color='blackAlpha.700'
-                fontWeight='bold'
-            >
-                <GridItem pl='2' bg='gray.300' area={'header'}>
-                    Header
-                    <li><Link to="/">Home</Link></li>
-                        <li><Link to="/resources">Resources</Link></li>
-                        <li><Link to="/admin/departments">Departments</Link></li>
-                        <li><Link to="/admin/users">Users</Link></li>
-                </GridItem>
-                <GridItem pl='2' bg='gray.300' area={'nav'}>
-                    Nav
-                </GridItem>
-                <GridItem pl='2' bg='gray.300' area={'main'}>
-                    <Outlet />
-                </GridItem>
-                <GridItem pl='2' bg='gray.300' area={'footer'}>
-                    Footer
-                </GridItem>
-            </Grid>
-        )
-    }    
+export function Layout() {
+  const { headerSlot, setHeaderSlot } = useLayout()
+  return (
+    <HeaderSlotContext value={headerSlot}>
+      <Grid
+          templateAreas={`"header header"
+            "nav main"
+            "nav footer"`}
+          gridTemplateRows={'50px 1fr 30px'}
+          gridTemplateColumns={'150px 1fr'}
+          h='90vh'
+          w='60vw'
+          gap='1'
+          color='blackAlpha.700'
+          fontWeight='bold'
+      >
+          <GridItem pl='2' bg='gray.300' area={'header'}>
+              <Flex h='100%' align='center' justify='space-between' pr='2'>
+                  Header
+                  <Box ref={setHeaderSlot} flex='1' px='4' />
+                  <UserMenu />
+              </Flex>
+          </GridItem>
+          <GridItem pl='2' bg='gray.300' area={'nav'}>
+              <NavMenu />
+          </GridItem>
+          <GridItem pl='2' bg='gray.300' area={'main'}>
+              <Outlet />
+          </GridItem>
+          <GridItem pl='2' bg='gray.300' area={'footer'}>
+              Footer
+          </GridItem>
+      </Grid>
+    </HeaderSlotContext>
+  )
 }

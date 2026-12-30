@@ -71,5 +71,5 @@ export function EvalTemplateWithDependencies(look: string, params: Record<string
 
 
 export function EvalTemplate(tpl: string, params?: {[key: string]: any}, reqexp = TPL_REGEXP){
-    return tpl.replace(reqexp, (_, v) => ((params ? params[v] : "") || ""));
+    return tpl.replace(reqexp, (_, v) => String(params?.[v] ?? ""));
 }

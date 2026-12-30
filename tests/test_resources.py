@@ -170,7 +170,7 @@ def admin(login_as, db):
 
 
 def post_resource(client, department, params=CEDAR_2X4, amount=5):
-    return client.post("/resources/", params={"amount": amount, "department_id": department.id}, json=params)
+    return client.post("/resources/", json={"amount": amount, "department_id": department.id, "params": params})
 
 
 def resource_id(db, code="TST/SW/CEDAR/2X4") -> int:
@@ -184,7 +184,6 @@ def test_http_create(admin, db, department):
     assert resource_id(db) is not None
 
 
-@pytest.mark.xfail(strict=True, reason="POST / has no response_model and returns {}")
 def test_http_create_returns_resource(admin, department):
     assert post_resource(admin, department).json()["code"] == "TST/SW/CEDAR/2X4"
 
@@ -206,7 +205,6 @@ def test_http_get(admin, db, department):
     assert response.json()["amount"] == 5
 
 
-@pytest.mark.xfail(strict=True, reason="LookupError is not mapped to 404")
 def test_http_get_missing(admin):
     assert admin.get("/resources/999999").status_code == 404
 

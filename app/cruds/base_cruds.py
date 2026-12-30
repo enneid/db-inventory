@@ -3,6 +3,7 @@ import typing
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
+from app.errors import RecordNotFound
 from app.libs.dict_helper import popattr
 
 from app.models.app_model import AppModel
@@ -54,7 +55,7 @@ class BaseCruds[M: AppModel]:
     def find_record(self, record_id: int | None = None) -> M:
         record_id = record_id or self.record_id
         record = self.db.get(self.__model__, record_id)
-        if(record is None): raise LookupError(f"{self.__model__.__name__} {record_id} not found")
+        if(record is None): raise RecordNotFound(f"{self.__model__.__name__} {record_id} not found")
         return record
 
     def reload_record(self) -> M:
@@ -121,7 +122,11 @@ class BaseCruds[M: AppModel]:
         return resource     
 
     def prepare_update(self, params: SchemeBase, resource: M | None = None) -> M:
-        return self.generic_prepare_update(params, resource=resource)
+        # only the fields that were sent, also when they are empty
+        resource = resource or self.record
+        for var, value in params.model_dump(exclude_unset=True, exclude={"id"}).items():
+            setattr(resource, var, value)
+        return resource
 
     def update(self, params: SchemeBase, commit: bool | None = None) -> M:
         self.prepare_update(params)

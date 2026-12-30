@@ -1,8 +1,3 @@
-import { BaseComponent } from '../components/base-component';
-
-export class LandingPage extends BaseComponent {
-
-    draw(){
-        return <div>LANDING PAGE</div>
-    }
+export function LandingPage() {
+  return <div>LANDING PAGE</div>
 }

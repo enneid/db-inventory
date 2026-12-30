@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import typing
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from pydantic import BaseModel
@@ -15,14 +17,49 @@ from app.setup.settings import auth, secret_keys
 
 SECRET_KEY = secret_keys["secret"]
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = int(auth["token_expire_minutes"])
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=int(auth["token_expire_minutes"]))
+REFRESH_TOKEN_LIFETIME = timedelta(days=int(auth["refresh_token_expire_days"]))
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+# prefixed, because cookies are shared by all applications on the same host, whatever their port
+ACCESS_COOKIE = "db_inventory_access_token"
+REFRESH_COOKIE = "db_inventory_refresh_token"
+# the refresh token is sent only to the endpoints that need it
+REFRESH_COOKIE_PATH = "/auth"
+
+TokenType = typing.Literal["access", "refresh"]
+
+# auto_error is off, because the token may also come in a cookie
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)
+
+
+def setting_enabled(name: str) -> bool:
+    # values from environment variables are strings
+    value = str(auth[name]).strip().lower()
+    if value not in ("true", "false"):
+        raise ValueError(f"auth.{name} must be true or false, not {value!r}")
+    return value == "true"
+
+
+COOKIE_HTTPONLY = setting_enabled("cookie_httponly")
+COOKIE_SECURE = setting_enabled("cookie_secure")
 
 
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+
+class Credentials(BaseModel):
+    username: str
+    password: str
+
+
+def unauthorized(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
 def authenticate_user(db: Session, username: str, password: str) -> User | None:
@@ -35,27 +72,47 @@ def authenticate_user(db: Session, username: str, password: str) -> User | None:
     return user
 
 
+def create_token(user: User, type: TokenType, lifetime: timedelta) -> str:
+    payload = {"sub": str(user.id), "exp": datetime.now(UTC) + lifetime, "type": type}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
 def create_access_token(user: User) -> str:
-    expire = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": str(user.id), "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
+    return create_token(user, "access", ACCESS_TOKEN_LIFETIME)
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(db_session)) -> User:
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+def create_refresh_token(user: User) -> str:
+    return create_token(user, "refresh", REFRESH_TOKEN_LIFETIME)
+
+
+def user_from_token(db: Session, token: str | None, type: TokenType) -> User:
+    if not token:
+        raise unauthorized("Not authenticated")
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload["sub"])
     except (JWTError, KeyError, ValueError):
-        raise credentials_exception
+        raise unauthorized("Could not validate credentials")
+    # without this check the long-lived refresh token would work as an access token
+    if payload.get("type") != type:
+        raise unauthorized("Could not validate credentials")
     user = db.get(User, user_id)
     if user is None or not user.active:
-        raise credentials_exception
+        raise unauthorized("Could not validate credentials")
     return user
 
+
+def get_current_user(token: str | None = Depends(oauth2_scheme),
+                     access_token: str | None = Cookie(default=None, alias=ACCESS_COOKIE, include_in_schema=False),
+                     db: Session = Depends(db_session)) -> User:
+    return user_from_token(db, token or access_token, "access")
+
+
+def set_auth_cookies(response: Response, user: User) -> None:
+    response.set_cookie(ACCESS_COOKIE, create_access_token(user), max_age=int(ACCESS_TOKEN_LIFETIME.total_seconds()),
+                        path="/", httponly=COOKIE_HTTPONLY, secure=COOKIE_SECURE, samesite="strict")
+    response.set_cookie(REFRESH_COOKIE, create_refresh_token(user), max_age=int(REFRESH_TOKEN_LIFETIME.total_seconds()),
+                        path=REFRESH_COOKIE_PATH, httponly=True, secure=COOKIE_SECURE, samesite="strict")
 
 
 auth_router = APIRouter(tags=["auth"])
@@ -65,14 +122,36 @@ auth_router = APIRouter(tags=["auth"])
 def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(db_session)):
     user = authenticate_user(db, form_data.username, form_data.password)
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise unauthorized("Incorrect username or password")
     return {"access_token": create_access_token(user), "token_type": "bearer"}
 
 
 @auth_router.get("/users/me/", response_model=schemes.User)
 def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+# --- sessions in cookies, used by the web client ---
+
+@auth_router.post("/auth/login", response_model=schemes.User)
+def login(credentials: Credentials, response: Response, db: Session = Depends(db_session)):
+    user = authenticate_user(db, credentials.username, credentials.password)
+    if user is None:
+        raise unauthorized("Incorrect username or password")
+    set_auth_cookies(response, user)
+    return user
+
+
+@auth_router.post("/auth/refresh", response_model=schemes.User)
+def refresh(response: Response,
+            refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE, include_in_schema=False),
+            db: Session = Depends(db_session)):
+    user = user_from_token(db, refresh_token, "refresh")
+    set_auth_cookies(response, user)
+    return user
+
+
+@auth_router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(response: Response) -> None:
+    response.delete_cookie(ACCESS_COOKIE, path="/", httponly=COOKIE_HTTPONLY, secure=COOKIE_SECURE, samesite="strict")
+    response.delete_cookie(REFRESH_COOKIE, path=REFRESH_COOKIE_PATH, httponly=True, secure=COOKIE_SECURE, samesite="strict")

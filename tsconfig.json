@@ -1,11 +1,10 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "useDefineForClassFields": true,
+    "useDefineForClassFields": false,
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "allowJs": false,
     "skipLibCheck": true,
-    "esModuleInterop": false,
     "allowSyntheticDefaultImports": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
@@ -15,15 +14,16 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "Bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
     "paths": {
-      "app-stylesheets/*": ["./src/stylesheets/*"],
-      "app-config/*": ["./src/config/*"]
+      "app-stylesheets/*": ["./web/stylesheets/*"],
+      "app-config/*": ["./web/config/*"],
+      "app-web/*": ["./web/*"]
     }
   },
-  "include": ["src"]
+  "include": ["web"]
 }

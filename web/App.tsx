@@ -1,37 +1,30 @@
 
 import 'app-stylesheets/App.scss'
-import { injectable } from 'tsyringe';
-import { ConfigService } from './services/config-service';
-import { BaseComponent,  state } from './components/base-component';
-import { BrowserRouter, Link, Outlet, Route, Router, Routes } from 'react-router-dom';
-import { Departments } from './pages/admin/departments';
-import { Resources } from './pages/resources';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { adminRoutes } from './pages/admin/routes';
+import { resourceRoutes } from './pages/resources/routes';
 import { LandingPage } from './pages/landing-page';
-import { Users } from './pages/admin/users';
 import { Layout } from './pages/layout';
 import { NoPage } from './pages/no-page';
-import { Registry } from './registry';
+import { ConfigGate } from './components/config-gate';
+import { AuthGate } from './components/auth-gate';
 
 
 
-export default class App extends BaseComponent{
+export function App(){
 
-  draw(){ 
-    return (
-          <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Layout/> }>
-              <Route index element={<LandingPage />} />
-              <Route path="/resources" element={<Resources />} />
-              <Route path="/admin">
-                  <Route path='departments' element={< Departments />}></Route>
-                  <Route path='users' element={< Users />}></Route>
-              </Route>
-              <Route path="*" element={<NoPage />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-    );
-  }
+  return (
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <Routes>
+          <Route path="/" element={<ConfigGate><AuthGate><Layout/></AuthGate></ConfigGate>}>
+            <Route index element={<LandingPage />} />
+            {resourceRoutes}
+            {adminRoutes}
+            <Route path="*" element={<NoPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+  );
+
 }
 

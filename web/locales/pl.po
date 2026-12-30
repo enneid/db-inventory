@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-28 20:38+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pl\n"
+
+#: web/pages/admin/departments/index.tsx:22
+msgid "Add department"
+msgstr "Dodaj departament"
+
+#: web/pages/admin/departments/show.tsx:38
+msgid "Back to the list"
+msgstr "Wróć do listy"
+
+#: web/pages/admin/departments/form.tsx:45
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: web/pages/admin/departments/form.tsx:36
+#: web/pages/admin/departments/index.tsx:30
+#: web/pages/admin/departments/show.tsx:28
+msgid "Code"
+msgstr "Kod"
+
+#: web/components/auth-gate.tsx:19
+msgid "Could not check the session"
+msgstr "Nie udało się sprawdzić sesji"
+
+#: web/components/config-gate.tsx:25
+msgid "Could not load the configuration"
+msgstr "Nie udało się wczytać konfiguracji"
+
+#: web/pages/admin/departments/edit.tsx:29
+#: web/pages/admin/departments/show.tsx:18
+msgid "Could not load the department"
+msgstr "Nie udało się pobrać departamentu"
+
+#: web/components/resource-list.tsx:30
+msgid "Could not load the list"
+msgstr "Nie udało się pobrać listy"
+
+#: web/pages/login.tsx:45
+msgid "Could not log in"
+msgstr "Nie udało się zalogować"
+
+#: web/pages/admin/departments/draft.tsx:28
+msgid "Could not prepare a new department"
+msgstr "Nie udało się przygotować nowego departamentu"
+
+#: web/pages/admin/departments/form.tsx:34
+msgid "Could not save the department"
+msgstr "Nie udało się zapisać departamentu"
+
+#: web/components/nav-menu.tsx:11
+#: web/pages/admin/departments/index.tsx:12
+msgid "Departments"
+msgstr "Departamenty"
+
+#: web/pages/admin/departments/show.tsx:37
+msgid "Edit"
+msgstr "Edytuj"
+
+#: web/pages/admin/departments/edit.tsx:32
+msgid "Edit department"
+msgstr "Edycja departamentu"
+
+#: web/components/nav-menu.tsx:9
+msgid "Home"
+msgstr "Strona główna"
+
+#: web/pages/login.tsx:43
+msgid "Incorrect username or password"
+msgstr "Błędna nazwa użytkownika lub hasło"
+
+#: web/pages/login.tsx:24
+#: web/pages/login.tsx:34
+msgid "Log in"
+msgstr "Zaloguj się"
+
+#: web/components/user-menu.tsx:18
+msgid "Log out"
+msgstr "Wyloguj"
+
+#: web/pages/admin/departments/form.tsx:40
+#: web/pages/admin/departments/index.tsx:31
+#: web/pages/admin/departments/show.tsx:32
+msgid "Name"
+msgstr "Nazwa"
+
+#: web/pages/admin/departments/draft.tsx:31
+msgid "New department"
+msgstr "Nowy departament"
+
+#: web/components/resource-list.tsx:31
+msgid "No records"
+msgstr "Brak rekordów"
+
+#: web/pages/login.tsx:31
+msgid "Password"
+msgstr "Hasło"
+
+#: web/components/nav-menu.tsx:10
+msgid "Resources"
+msgstr "Zasoby"
+
+#: web/pages/admin/departments/form.tsx:44
+msgid "Save"
+msgstr "Zapisz"
+
+#: web/components/error-message.tsx:18
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+#: web/pages/login.tsx:27
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#: web/components/nav-menu.tsx:12
+msgid "Users"
+msgstr "Użytkownicy"

@@ -112,7 +112,6 @@ CRUD_ROUTES = [
     ("GET",    "/entries/count"),
     ("POST",   "/entries/"),
     ("GET",    "/entries/1"),
-    ("PUT",    "/entries/1"),
     ("DELETE", "/entries/1"),
 ]
 
@@ -204,8 +203,14 @@ def test_resource_index_lists_only_requested_department(login_as, own, foreign):
 def test_resource_create(login_as, own, foreign, role, own_status, foreign_status):
     client = login_as(role, own.id)
     for department, status in [(own, own_status), (foreign, foreign_status)]:
-        params = {"amount": 1, "department_id": department.id}
-        assert client.post("/resources/", params=params, json={"type": "glue"}).status_code == status
+        body = {"amount": 1, "department_id": department.id, "params": {"type": "glue"}}
+        assert client.post("/resources/", json=body).status_code == status
+
+
+def test_resource_create_checks_department_from_body(login_as, own, foreign):
+    body = {"amount": 1, "department_id": foreign.id, "params": {"type": "glue"}}
+    response = login_as("SUPERVISOR", own.id).post("/resources/", params={"department_id": own.id}, json=body)
+    assert response.status_code == 403
 
 
 @pytest.mark.parametrize("operation", ["push", "pop", "set"])

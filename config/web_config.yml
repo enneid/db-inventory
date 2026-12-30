@@ -1,11 +1,13 @@
 api:
   root:
-    host: ${DBINVENTORY_HOST:localhost}
+    host: ${DB_INVENTORY_API_PORT:localhost}
     protocol: ${DBINVENTORY_PROTOCOL:http}
-    port: ${DBINVENTORY_PORT:8000}
+    port: ${DBINVENTORY_API_PORT:8000}
     origin_url: "%{protocol}://%{host}%{port}"
-    action_url: "%{origin_url}/%{path}"
-    #credentials only in development mode (cookie storage as bypass session for cros origin session)
+    # /api/ behind the proxy from config/nginx; must start and end with a slash
+    base_path: ${DBINVENTORY_API_BASE_PATH:/}
+    action_url: "%{origin_url}%{base_path}%{path}"
+    # sends the session cookies; without them nobody can log in
     corsmode: cors
     credentials:  ${DBINVENTORY_USE_CREDENTIALS:true}
     from_base: ${DBINVENTORY_ORIGIN_FROM_BASE:false}
@@ -14,14 +16,25 @@ api:
     crud:
       show_path: "%{crud_member_path}"
       show_method: "get"
-      index_path: "%{crud_path}"
+      # the API has these two with a slash at the end; without it each request is redirected (307)
+      index_path: "%{crud_path}/"
       index_method: "get"
+      count_path: "%{crud_path}/count"
+      count_method: "get"
       update_path: "%{crud_member_path}"
       update_method: "put"
-      delete_path: "%{crud_member_path}"
-      delete_method: "delete"
-      create_path: "%{crud_path}"
+      remove_path: "%{crud_member_path}"
+      remove_method: "delete"
+      create_path: "%{crud_path}/"
       create_method: "post"
+  login_path: "auth/login"
+  login_method: "post"
+  refresh_path: "auth/refresh"
+  refresh_method: "post"
+  logout_path: "auth/logout"
+  logout_method: "post"
+  me_path: "users/me/"
+  me_method: "get"
   admin:
     module: "admin"
     departments:
@@ -30,7 +43,8 @@ api:
       resource: "users"
       change_password_path: "%{crud_member_path}/change_password"
       change_password_method: "put"
-  client:    
+  client:
+    module: "client"
     resources:
       resource: "resources"
 

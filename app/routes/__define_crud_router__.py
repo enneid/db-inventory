@@ -1,6 +1,6 @@
 import typing
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, create_model
 from app.authentication import get_current_user
 from app.cruds.base_cruds import BaseCruds
 from app.models.user import User
@@ -38,6 +38,12 @@ def __guard_for(action: str, roles: dict[str, tuple(type[Role], callable)]):
 
      
 
+def __partial_scheme__(scheme: type[SchemeBase]) -> type[SchemeBase]:
+    """Scheme for update: every field may be omitted, and the id comes only from the path."""
+    fields = {name: (field.annotation, None) for name, field in scheme.model_fields.items() if name != "id"}
+    return create_model(f"{scheme.__name__}Update", __base__=SchemeBase, **fields)
+
+
 def __define_crud_router__(name: str, 
                            __cruds__: type[BaseCruds],
                            __index_params__: BaseModel,
@@ -67,8 +73,8 @@ def __define_crud_router__(name: str,
                 return cruds.count_records(limit=limit, offset=offset, **params.model_dump() )           
 
     if("create" not in exclude):
-        @router.post("/", dependencies=[__guard_for("create", roles)])
-        def create_item(cruds: __cruds__=Depends(cruds_dependecy), params = Depends(__create_scheme__)):
+        @router.post("/", dependencies=[__guard_for("create", roles)], response_model=__record_scheme__)
+        def create_item(params: __create_scheme__, cruds: __cruds__=Depends(cruds_dependecy)):
                 return cruds.create(params )  
 
 
@@ -86,8 +92,10 @@ def __define_crud_router__(name: str,
             return {"status": "success"}
 
     if("update" not in exclude):
-        @router.put("/{id}", dependencies=[__guard_for("update", roles)])
-        def update_item():
-            pass
+        __update_scheme__ = __partial_scheme__(__cruds__.__change_scheme__)
+
+        @router.put("/{id}", response_model=__record_scheme__, dependencies=[__guard_for("update", roles)])
+        def update_item(params: __update_scheme__, cruds: __cruds__=Depends(cruds_dependecy)):
+            return cruds.update(params)
 
     return router
