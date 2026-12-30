@@ -1,3 +1,8 @@
+import os
+
+# before the application is imported: tests do not write to the log of the API
+os.environ["DB_INVENTORY_LOG_FILE"] = ""
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session

@@ -1,3 +1,4 @@
+import logging
 import typing
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, create_model
@@ -93,6 +94,7 @@ def __define_crud_router__(name: str,
     if("get" not in exclude):
         @router.get("/{id}", response_model=__record_scheme__, dependencies=[__guard_for("get", roles)])
         def read_item(cruds: __cruds__=Depends(cruds_dependecy)):
+            cruds.log_action("show", level=logging.DEBUG)
             return cruds.record
  
 

@@ -20,9 +20,18 @@ auth:
   # addresses of the web client, separated by commas
   allowed_origins: !ENV ${DB_INVENTORY_ALLOWED_ORIGINS:http://localhost:15173}
 logger:
-  filename: logs/log.log
-  filelevel: DEBUG
-  level: INFO
+  # empty: no file, only the console
+  filename: !ENV ${DB_INVENTORY_LOG_FILE:logs/log.log}
+  filelevel: INFO
+  # a full file is renamed to log.log.1 and so on; the oldest one is deleted
+  file_max_megabytes: 5
+  file_backups: 5
+  # the console; DEBUG shows also reads and SQL queries
+  level: !ENV ${DB_INVENTORY_LOG_LEVEL:INFO}
+  # false shows the values in SQL queries and database errors, for debugging; password hashes are always masked
+  hide_parameters: !ENV ${DB_INVENTORY_LOG_HIDE_PARAMETERS:true}
+  # requests that take this long or longer are warnings, reads too; 0 turns it off
+  slow_request_ms: 1000
   handlers: [file, console]
 server:
   host: !ENV ${DB_INVENTORY_API_HOST:0.0.0.0}

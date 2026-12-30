@@ -50,6 +50,7 @@ class UserCruds(BaseCruds[models.User]):
             raise PermissionDenied("you can change only your own password")
         self.record.encrypted_password = create_hash(params.new_password)
         self.push_changes(commit)
+        self.log_action("change_password")
         return self.record
 
     def check_old_password(self, params: schemes.UserPasswordChange):

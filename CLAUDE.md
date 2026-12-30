@@ -9,10 +9,12 @@ Inventory management per department: FastAPI + SQLAlchemy 2 + PostgreSQL backend
 Run everything from the repository root (the log file path is relative). Python 3.15, managed with pipenv.
 
 ```bash
+yarn setup                                  # once: dependencies, public/config, a new database with the seed
+yarn start                                  # API and client together; does not run migrations
 pipenv install --dev
 pipenv run python server.py                 # API on :8000, reloads when debug is on
 
-pipenv run pytest                           # needs a running, migrated PostgreSQL
+yarn test_api                               # pytest; needs a running, migrated PostgreSQL; takes its arguments: yarn test_api -k guard
 pipenv run pytest tests/test_resources.py::test_push_increases_amount
 pipenv run pytest -k guard
 
@@ -21,6 +23,7 @@ pipenv run python run database/init         # create the database (asks for conf
 pipenv run python run database/migrate      # alembic upgrade head
 pipenv run python run database/seed         # departments and resources from config/seed.yml + an admin user
 pipenv run python run database/new_migration  # empty revision named "change_me"
+pipenv run python run database/setup        # init + migrate + seed; leaves an existing database as it is
 pipenv run python run database/drop         # irreversible
 
 pipenv run python -i console.py --sandbox   # REPL with db, models and cruds(); rolled back on exit
@@ -41,6 +44,8 @@ Request flow: router → role guard → `*Cruds` object → model.
 - **Cruds** (`app/cruds/base_cruds.py`) are created per request with the session, current user and optional `record_id`; `.record` loads lazily. Customise through hooks such as `prepare_create` and `filter_query`. Lists are paged: `limit` (100 by default, -1 for all) and `offset`; `/count` gives the number of records on all pages, with the same filters. An `order_query` has to give a unique order, or records repeat on the next page. `fuzzy_score` (`app/libs/fuzzy_search.py`, needs the `pg_trgm` extension) is for text filters: see `search` in `ResourceCruds`. Caveat: `generic_prepare_update`, used on create, skips falsy values (`prepare_update` does not).
 - **Authentication** (`app/authentication.py`): `get_current_user` reads the access token from the `Authorization` header or the `db_inventory_access_token` cookie. `/auth/login`, `/auth/refresh` and `/auth/logout` manage the cookies for the web client; `/token` returns a bearer token for Swagger and other clients. `PUT /users/{id}/change_password`: users change their own password and must give the old one (admins too); an admin sets the password of any other user without it. `UserCruds` does not let users delete their own account or change their own role, so an admin always remains. Tokens carry a `type`, so a refresh token is not accepted as an access token. Cookie flags, lifetimes and allowed CORS origins are in `config/settings.yml` (`auth`). In production set `DB_INVENTORY_SECRET_KEY`, `DB_INVENTORY_COOKIE_SECURE=true` and `DB_INVENTORY_ALLOWED_ORIGINS`.
 - **Errors**: raise `AppError` subclasses (`app/errors.py`) with a `status_code`. A missing record is `RecordNotFound` (404), and a unique constraint violation is turned into 409 (`code CA already exists`). `InvalidResourceParam` returns a list of `{param, rule}` codes in `detail` (`ResourceRule` in `app/schemes/resource_problem.py`), so all validation problems are reported together and the client translates them.
+
+- **Logging** (`app/setup/logging.py`, `logger` in `config/settings.yml`): every change and login is one line (`ADMIN(1) update User 45 LUKI: role`), in the console and in `logs/log.log`, which is rotated. `BaseCruds` logs create, update and delete; a Cruds method that changes data without them has to call `self.log_action(...)`. Give names of the changed fields, never their values. `RequestLogMiddleware` (`app/libs/request_log.py`) adds a line for every request with its time (`403 PUT /resources/20/set 8 ms: permission denied`): successful changes and 401 at INFO, other 4xx at WARNING, 500 at ERROR with the traceback, and requests over `slow_request_ms` at least at WARNING. An error handler gives the reason with `set_reject_reason`; never put the query, body or values from a 422 there. The access log of uvicorn is off in `server.py`. Successful reads and SQL are at DEBUG: `DB_INVENTORY_LOG_LEVEL=DEBUG` shows them in the console, `filelevel` is the level of the file. `hide_parameters` (true by default) hides the values in queries and database errors. Password hashes are masked with any setting, and rows of the results are never logged. `DB_INVENTORY_LOG_FILE=` (empty) turns the file off, as `tests/conftest.py` does: two processes must not rotate one file.
 
 ### Resource types and params
 

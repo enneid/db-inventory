@@ -9,7 +9,8 @@ from app.setup.fastapi import app, db_session
 from app.routes import department_router, entry_router, resource_router, user_router
 from app.authentication import auth_router
 from app.errors import register_error_handlers
-from app.setup.settings import auth
+from app.libs.request_log import RequestLogMiddleware
+from app.setup.settings import auth, logger
 
 
 # origins = [
@@ -42,9 +43,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# the last one added is the outermost, so the time covers everything
+app.add_middleware(RequestLogMiddleware, slow_ms=int(logger["slow_request_ms"]))
+
 @app.get("/", tags=["root"])
 def read_root() -> dict:
-    return {"message": "Welcome to your todo list."}
+    return {"message": "Welcome to DB Inventory."}
 
 
 

@@ -4,12 +4,15 @@
   "private": false,
   "license": "MIT",
   "scripts": {
-    "dev": "node node_scripts/prepare_config & vite",
+    "setup": "pipenv install --dev && yarn install && mkdir -p public/config && pipenv run python run database/setup",
+    "start": "concurrently --kill-others --names api,web --prefix-colors blue,magenta \"pipenv run python server.py\" \"yarn dev\"",
+    "dev": "node node_scripts/prepare_config && vite",
     "dev:nginx": "DBINVENTORY_BASE_PATH=/db-inventory/ DBINVENTORY_ORIGIN_FROM_BASE=true DBINVENTORY_API_BASE_PATH=/db-inventory/api/ npm run dev",
     "build": "vite build",
     "preview": "vite preview",
     "update-config": "node  node_scripts/prepare_config",
     "test": "vitest",
+    "test_api": "pipenv run pytest",
     "extract": "lingui extract"
   },
   "dependencies": {
@@ -39,6 +42,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
     "jsdom": "^31.3.0",
     "sass": "^1.109.0",
     "typescript": "^7.1.2",

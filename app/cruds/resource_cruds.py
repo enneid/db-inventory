@@ -78,16 +78,19 @@ class ResourceCruds(BaseCruds[models.Resource]):
         self.db.refresh(model)
         self._create_entry(ResourceOperation.SET, params.amount, "", model)
         self.push_changes(commit)
+        self.log_action("create", model)
         return model
 
     def update(self, params: schemes.ResourceChange, commit: bool | None = None) -> models.Resource:
         self._lock_record()
         old_status = self.record.status
-        self.prepare_update(params)
+        changed = self.change_record(params)
         if self.record.status != old_status:
             self._create_entry(STATUS_OPERATIONS[ResourceStatus(self.record.status)], 0, "")
         self.push_changes(commit)
-        return self.reload_record()
+        self.reload_record()
+        self.log_update(changed)
+        return self.record
 
     # The entries of the resource stay, only without its id.
     def destroy(self, commit: bool | None = None):
@@ -128,6 +131,7 @@ class ResourceCruds(BaseCruds[models.Resource]):
         self._create_entry(operation, amount, message)
         self.push_changes()
         self.reload_record()
+        self.log_action(operation.value.lower(), detail=str(amount))
         return self.record
 
 

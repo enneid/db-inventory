@@ -24,7 +24,7 @@ Inventory of materials and tools for the departments of a company: who has what,
 
 ## Getting started
 
-You need Python 3.15 with [pipenv](https://pipenv.pypa.io), Node 24, and a running PostgreSQL (developed on version 12). `psycopg2` is built during the installation, so it needs the PostgreSQL headers (`libpq-dev` on Debian and Ubuntu).
+You need Python 3.15 with [pipenv](https://pipenv.pypa.io), Node 24 with Yarn 1, and a running PostgreSQL (developed on version 12). `psycopg2` is built during the installation, so it needs the PostgreSQL headers (`libpq-dev` on Debian and Ubuntu).
 
 **1. Configure the database.** The defaults are in `config/settings.yml`. Override them with environment variables or a `.env` file, which pipenv loads:
 
@@ -36,30 +36,34 @@ DB_INVENTORY_DATABASE_PASSWORD=...
 
 Before PostgreSQL 13 the user has to be a superuser, because a migration creates the `pg_trgm` extension.
 
-**2. Start the API** at http://localhost:8000 (Swagger is at `/docs`):
+**2. Set up, only once.** This installs the dependencies, creates the database and fills it with example departments, resources and an admin. It asks before it creates the database, and an existing one is left as it is:
 
 ```bash
-pipenv install --dev
-pipenv run python run database/init      # creates the database
-pipenv run python run database/migrate
-pipenv run python run database/seed      # example departments, resources and an admin
-pipenv run python server.py
+yarn setup
 ```
 
-**3. Start the client** at http://localhost:15173, in another terminal:
+**3. Start** the API at http://localhost:8000 (Swagger is at `/docs`) and the client at http://localhost:15173. Ctrl+C stops both:
 
 ```bash
-npm install
-mkdir -p public/config
-npm run dev
+yarn start
 ```
 
 Log in as `admin` with the password `admin`. Change it under "Change password" if anybody else can reach the application.
 
+The same in separate steps:
+
+```bash
+pipenv run python run database/init      # creates the database
+pipenv run python run database/migrate   # also after pulling new migrations: yarn start does not run them
+pipenv run python run database/seed
+pipenv run python server.py              # only the API
+yarn dev                                 # only the client
+```
+
 ## Tests
 
 ```bash
-pipenv run pytest           # needs the migrated database; each test is rolled back
+yarn test_api               # needs the migrated database; each test is rolled back
 npx vitest run
 npx tsc --noEmit -p .       # types; the build does not check them
 ```

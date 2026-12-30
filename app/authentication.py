@@ -10,10 +10,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import schemes
+from app.libs.action_log import log_action, log_failed_login
 from app.libs.crypto import verify_hash
 from app.models.user import User
 from app.setup.database import db_session
-from app.setup.settings import auth, secret_keys
+from app.setup.settings import auth, is_enabled, secret_keys
 
 SECRET_KEY = secret_keys["secret"]
 ALGORITHM = "HS256"
@@ -32,16 +33,8 @@ TokenType = typing.Literal["access", "refresh"]
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token", auto_error=False)
 
 
-def setting_enabled(name: str) -> bool:
-    # values from environment variables are strings
-    value = str(auth[name]).strip().lower()
-    if value not in ("true", "false"):
-        raise ValueError(f"auth.{name} must be true or false, not {value!r}")
-    return value == "true"
-
-
-COOKIE_HTTPONLY = setting_enabled("cookie_httponly")
-COOKIE_SECURE = setting_enabled("cookie_secure")
+COOKIE_HTTPONLY = is_enabled("auth.cookie_httponly", auth["cookie_httponly"])
+COOKIE_SECURE = is_enabled("auth.cookie_secure", auth["cookie_secure"])
 
 
 class Token(BaseModel):
@@ -69,6 +62,15 @@ def authenticate_user(db: Session, username: str, password: str) -> User | None:
         return None
     if not verify_hash(password, user.encrypted_password):
         return None
+    return user
+
+
+def log_in(db: Session, username: str, password: str) -> User:
+    user = authenticate_user(db, username, password)
+    if user is None:
+        log_failed_login(username)
+        raise unauthorized("Incorrect username or password")
+    log_action(user, "login")
     return user
 
 
@@ -120,9 +122,7 @@ auth_router = APIRouter(tags=["auth"])
 
 @auth_router.post("/token", response_model=Token)
 def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(db_session)):
-    user = authenticate_user(db, form_data.username, form_data.password)
-    if user is None:
-        raise unauthorized("Incorrect username or password")
+    user = log_in(db, form_data.username, form_data.password)
     return {"access_token": create_access_token(user), "token_type": "bearer"}
 
 
@@ -135,9 +135,7 @@ def read_users_me(current_user: User = Depends(get_current_user)):
 
 @auth_router.post("/auth/login", response_model=schemes.User)
 def login(credentials: Credentials, response: Response, db: Session = Depends(db_session)):
-    user = authenticate_user(db, credentials.username, credentials.password)
-    if user is None:
-        raise unauthorized("Incorrect username or password")
+    user = log_in(db, credentials.username, credentials.password)
     set_auth_cookies(response, user)
     return user
 

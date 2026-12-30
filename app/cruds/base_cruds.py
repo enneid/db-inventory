@@ -1,9 +1,11 @@
 from abc import abstractmethod
+import logging
 import typing
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 from app.errors import RecordNotFound
+from app.libs.action_log import log_action, record_label
 
 from app.models.app_model import AppModel
 from app.models.user import User
@@ -50,6 +52,7 @@ class BaseCruds[M: AppModel]:
         
     def get_records(self, limit: int = 100, offset: int = 0, **params) -> typing.Sequence[M]:
         """One page of the records; limit=-1 gives all of them."""
+        log_action(self.current_user, "index", self.__model__.__name__, level=logging.DEBUG)
         return self.db.scalars(self.limit_query(self.prepare_query(**params), limit, offset)).all()
 
     def find_record(self, record_id: int | None = None) -> M:
@@ -108,11 +111,15 @@ class BaseCruds[M: AppModel]:
         self.db.add(model)
         self.push_changes(commit)
         self.db.refresh(model)
+        self.log_action("create", model)
         return model  
 
     def destroy(self, commit: bool | None = None):
+       # the deleted record can not be read any more
+       target = record_label(self.record)
        self.db.delete(self.record)
        self.push_changes(commit)
+       log_action(self.current_user, "delete", target)
 
 
     def generic_prepare_update(self, params: SchemeBase, resource: M | None = None) -> M:
@@ -129,7 +136,23 @@ class BaseCruds[M: AppModel]:
         return resource
 
     def update(self, params: SchemeBase, commit: bool | None = None) -> M:
-        self.prepare_update(params)
+        changed = self.change_record(params)
         self.push_changes(commit)
         self.db.refresh(self.record)
-        return self.record    
+        self.log_update(changed)
+        return self.record
+
+    def change_record(self, params: SchemeBase) -> list[str]:
+        """Names of the fields that got another value."""
+        fields = params.model_dump(exclude_unset=True, exclude={"id"})
+        before = {name: getattr(self.record, name, None) for name in fields}
+        self.prepare_update(params)
+        return [name for name in fields if getattr(self.record, name, None) != before[name]]
+
+    def log_action(self, action: str, record: M | None = None, detail: str = "", level: int = logging.INFO) -> None:
+        log_action(self.current_user, action, record_label(record or self.record), detail, level)
+
+    def log_update(self, changed: list[str]) -> None:
+        # only the names: the values may be private
+        self.log_action("update", detail=", ".join(changed) or "no changes")
+    
