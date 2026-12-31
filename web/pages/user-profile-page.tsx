@@ -12,7 +12,7 @@ function useUserProfilePage() {
 export function UserProfilePage() {
   const { user } = useUserProfilePage()
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg"><Trans>Change password</Trans></Heading>
       <PasswordForm userId={user.id} />
     </Stack>

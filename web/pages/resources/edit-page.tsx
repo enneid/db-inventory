@@ -31,7 +31,7 @@ export function ResourceEditPage() {
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the resource</Trans></ErrorMessage>
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg">{form.resource.code}</Heading>
       <ResourceEditForm {...form} />
     </Stack>

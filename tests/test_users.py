@@ -39,7 +39,7 @@ def test_admin_can_not_delete_own_account(db, admin):
     assert db.get(User, admin.id) is not None
 
 
-@pytest.mark.parametrize("role", ["USER", "SUPERVISOR", "", "anything"])
+@pytest.mark.parametrize("role", ["USER", "SUPERVISOR"])
 def test_admin_can_not_change_own_role(db, admin, role):
     response = client_of(admin).put(f"/users/{admin.id}", json={"role": role, "username": "usr_changed"})
 

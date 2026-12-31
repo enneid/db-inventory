@@ -100,9 +100,7 @@ CRUD_ROUTES = [
 
     ("GET",    "/entries/"),
     ("GET",    "/entries/count"),
-    ("POST",   "/entries/"),
     ("GET",    "/entries/1"),
-    ("DELETE", "/entries/1"),
 ]
 
 

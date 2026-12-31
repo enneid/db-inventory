@@ -2,14 +2,15 @@ import { Button, Heading, HStack, Stack, Table } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "react-router";
 import { EditCell } from "app-components/edit-cell";
-import { HeaderContent } from "app-components/header-content";
+import { SlotContent } from "app-components/layout";
 import { ResourceList } from "app-components/resource-list";
+import { TextLink } from "app-components/text-link";
 import { DepartmentModel } from "app-services/cruds/department-cruds";
 
 export function DepartmentIndexPage() {
   return (
-    <Stack as="section" gap="4" p="4">
-      <HeaderContent><DepartmentsHeader /></HeaderContent>
+    <Stack as="section" gap="4">
+      <SlotContent name="header"><DepartmentsHeader /></SlotContent>
       <Heading as="h2" size="lg"><Trans>Departments</Trans></Heading>
       <ResourceList header={DepartmentHeaderRow} row={DepartmentRow} />
     </Stack>
@@ -38,7 +39,7 @@ function DepartmentHeaderRow() {
 function DepartmentRow({ record }: { record: DepartmentModel }) {
   return (
     <Table.Row>
-      <Table.Cell><Link to={String(record.id)}>{record.code}</Link></Table.Cell>
+      <Table.Cell><TextLink to={String(record.id)}>{record.code}</TextLink></Table.Cell>
       <Table.Cell>{record.name}</Table.Cell>
       <EditCell to={`${record.id}/edit`} />
     </Table.Row>

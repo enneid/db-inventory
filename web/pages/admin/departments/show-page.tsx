@@ -22,7 +22,7 @@ export function DepartmentShowPage() {
 
 function DepartmentDetails({ department }: { department: DepartmentModel }) {
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg">{department.name}</Heading>
       <DataList.Root orientation="horizontal">
         <DataList.Item>

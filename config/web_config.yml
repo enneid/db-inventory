@@ -1,6 +1,6 @@
 api:
   root:
-    host: ${DB_INVENTORY_API_PORT:localhost}
+    host: ${DBINVENTORY_API_HOST:localhost}
     protocol: ${DBINVENTORY_PROTOCOL:http}
     port: ${DBINVENTORY_API_PORT:8000}
     origin_url: "%{protocol}://%{host}%{port}"
@@ -33,8 +33,6 @@ api:
   refresh_method: "post"
   logout_path: "auth/logout"
   logout_method: "post"
-  me_path: "users/me/"
-  me_method: "get"
   admin:
     module: "admin"
     departments:

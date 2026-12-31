@@ -5,6 +5,7 @@ import { Trans } from "@lingui/react/macro";
 import { Link } from "react-router";
 import { ErrorMessage } from "app-components/error-message";
 import { Form, type FormErrors, FormNumber } from "app-components/form";
+import { MAX_AMOUNT, maxNumber } from "app-libs/validators";
 import { useOwnDepartment } from "app-libs/use-own-department";
 import { DepartmentCruds } from "app-services/cruds/department-cruds";
 import { NewResource, ResourceModel } from "app-services/cruds/resource-cruds";
@@ -71,7 +72,7 @@ export function ResourceForm({ values, isSaving, error, onSave, cancelTo }: Reso
         {error && <ErrorMessage>{error.message}</ErrorMessage>}
         <DepartmentField value={departmentId} onChange={selectDepartment} error={errorOf("department_id")} />
         <TypeFields query={definitions} type={type} typeName={typeName} onTypeChange={setTypeName} errorOf={errorOf} />
-        <FormNumber required name="amount" label={<><Trans>Amount</Trans>{type?.unit && ` (${type.unit})`}</>} min={0} defaultValue={values.amount} />
+        <FormNumber required name="amount" label={<><Trans>Amount</Trans>{type?.unit && ` (${type.unit})`}</>} min={0} validate={maxNumber(MAX_AMOUNT)} defaultValue={values.amount} />
         <DescriptionField defaultValue={values.description} />
         <HStack>
           <Button type="submit" size="sm" loading={isSaving} disabled={!canSave}><Trans>Save</Trans></Button>

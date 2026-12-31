@@ -75,6 +75,14 @@ def test_refresh_renews_expired_access_token(client, user):
     assert client.get("/users/me/").status_code == 200
 
 
+def test_session_says_when_to_refresh(client):
+    lifetime = int(authentication.ACCESS_TOKEN_LIFETIME.total_seconds())
+    session, refreshed = log_in(client).json(), client.post("/auth/refresh").json()
+
+    assert (session["username"], session["expires_in"]) == ("AUTH_TEST", lifetime)
+    assert refreshed == session
+
+
 def test_refresh_without_session(client):
     assert client.post("/auth/refresh").status_code == 401
 

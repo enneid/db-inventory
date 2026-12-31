@@ -45,7 +45,7 @@ export function ResourceDraftPage() {
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not prepare a new resource</Trans></ErrorMessage>
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg"><Trans>New resource</Trans></Heading>
       <ResourceForm {...form} />
     </Stack>

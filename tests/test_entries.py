@@ -3,6 +3,8 @@ import datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from app.api import app
 from app.authentication import create_access_token
@@ -106,3 +108,20 @@ def test_own_entry_gives_no_other_access(world):
     """The rest of the audit log is for admins only."""
     assert get(world.user, f"/entries/{world.ids[0]}").status_code == 403
     assert get(world.user, f"/entries/{world.ids[0]}", user_id=world.user.id).status_code == 403
+
+
+@pytest.mark.parametrize("method, path", [("POST", "/entries/"), ("PUT", "/entries/{id}"), ("DELETE", "/entries/{id}")])
+def test_nobody_changes_the_audit_log(db: Session, world: World, method: str, path: str) -> None:
+    entry_id: int = world.ids[0]
+    count: int = db.scalar(select(func.count()).select_from(Entry))
+    # a correct body, so that only the missing action can stop the request
+    body: dict[str, object] = {"resource_code": "TE/CEDAR", "department_code": "TE", "username": "SOMEBODY",
+                               "operation": "SET", "message": "forged", "amount": 99}
+    client = TestClient(app, headers={"Authorization": f"Bearer {create_access_token(world.admin)}"})
+
+    response = client.request(method, path.format(id=entry_id), json=body)
+
+    assert response.status_code == 405
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(Entry)) == count
+    assert db.get(Entry, entry_id).message == "test"

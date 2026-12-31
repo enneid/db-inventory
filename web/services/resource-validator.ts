@@ -29,8 +29,8 @@ export interface DepartmentDefinitions {
 export type ResourceParams = Record<string, string>
 
 export type ResourceRule = "required" | "unknownType" | "undefinedParam" | "disabled" | "notInValues" | "tooLong" | "notAllowed"
-  // only from the API: the department does not exist
-  | "notFound"
+  // only from the API: the code of the resource, and a department that does not exist
+  | "codeTooLong" | "notFound"
 
 // Only a code, not a text: Lingui macros do not work in a file with a tsyringe class.
 // The component that shows the problem translates it.

@@ -3,7 +3,7 @@ import { UrlProvider } from "app-services/url-provider";
 import { RequestService } from "app-services/request-service";
 import { CrudBase, Id } from "./crud-base";
 
-// the API accepts any text, but only these roles have permissions (app/roles.py)
+// the same as UserRole in the API (app/schemes/fields.py)
 export const USER_ROLES = ["ADMIN", "SUPERVISOR", "USER"]
 
 export interface UserModel {

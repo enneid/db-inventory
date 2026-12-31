@@ -12,6 +12,7 @@ class ResourceRule(StrEnum):
     NOT_IN_VALUES = "notInValues"
     TOO_LONG = "tooLong"
     NOT_ALLOWED = "notAllowed"
+    CODE_TOO_LONG = "codeTooLong"       # the code of the resource, built from the type and its parameters
     NOT_FOUND = "notFound"              # the department itself
 
 

@@ -9,6 +9,7 @@ from app.models.entry import Entry
 from app.libs.fuzzy_search import THRESHOLD, fuzzy_score
 from app.models.department import Department
 from app.schemes import ResourceStatus
+from app.schemes.fields import MAX_INTEGER
 from app.services.resource_setup import InvalidResourceParam, ResourceSetup
 
 from app.errors import AppError
@@ -16,6 +17,10 @@ from .base_cruds import BaseCruds
 
 
 class NotEnoughResource(AppError):
+    status_code = status.HTTP_409_CONFLICT
+
+
+class TooMuchResource(AppError):
     status_code = status.HTTP_409_CONFLICT
 
 
@@ -146,6 +151,8 @@ class ResourceCruds(BaseCruds[models.Resource]):
             raise ResourceNotActive(f"{self.record.code} is {self.record.status.lower()}")
         match operation:
             case ResourceOperation.PUSH:
+                if amount > MAX_INTEGER - self.record.amount:
+                    raise TooMuchResource(f"there can not be more than {MAX_INTEGER} of {self.record.code}")
                 self.record.amount += amount
             case ResourceOperation.POP:
                 if amount > self.record.amount:

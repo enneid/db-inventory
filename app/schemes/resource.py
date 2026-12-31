@@ -1,5 +1,6 @@
 import typing
 from pydantic import ConfigDict, Field
+from .fields import Amount, Text
 from .resource_status import ResourceStatus
 from .scheme_base import SchemeBase, TimestampScheme
 
@@ -9,17 +10,18 @@ class ResourceBase(SchemeBase):
     code: str
     params: str
     amount: int
-    department_id: int
+    # none after its department is deleted
+    department_id: typing.Optional[int] = None
 
 class ResourceCreate(SchemeBase):
-    amount: int = Field(ge=0)
+    amount: Amount
     department_id: int
-    params: typing.Dict[str, str]
-    description: typing.Optional[str] = Field(None, max_length=500)
+    params: typing.Dict[Text, Text]
+    description: typing.Optional[Text] = Field(None, max_length=500)
 
 class ResourceChange(SchemeBase):
     """The rest can not be updated: the parameters make the code, and the amount changes only with operations."""
-    description: typing.Optional[str] = Field(None, max_length=500)
+    description: typing.Optional[Text] = Field(None, max_length=500)
     status: ResourceStatus
         
 

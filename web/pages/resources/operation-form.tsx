@@ -6,6 +6,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ErrorMessage } from "app-components/error-message";
 import { Form, FormNumber, FormText } from "app-components/form";
 import { useCan } from "app-components/guard";
+import { MAX_AMOUNT, maxNumber } from "app-libs/validators";
 import { OperationData, ResourceCruds, ResourceModel, ResourceOperation } from "app-services/cruds/resource-cruds";
 import { RequestError } from "app-services/request-service";
 import { useService } from "app-web/registry";
@@ -28,12 +29,12 @@ function useOperationForm({ id, department_id }: ResourceModel) {
     const operation = (event.nativeEvent.submitter as HTMLButtonElement).value as ResourceOperation
     mutate({ id, operation, data }, { onSuccess: () => element.reset() })
   }
-  return { operations: OPERATIONS.filter((operation) => can(resourceGuards[operation])), submit, error, running: isPending ? variables.operation : null }
+  return { operations: OPERATIONS.filter((operation) => can(resourceGuards[operation])), submit, error, failed: error ? variables.operation : null, running: isPending ? variables.operation : null }
 }
 
 // changes the amount, only of an active resource
 export function OperationForm({ resource }: { resource: ResourceModel }) {
-  const { operations, submit, error, running } = useOperationForm(resource)
+  const { operations, submit, error, failed, running } = useOperationForm(resource)
 
   if (!operations.length) return null
   if (resource.status !== "ACTIVE") return <Text><Trans>Only an active resource can be added and taken</Trans></Text>
@@ -41,10 +42,10 @@ export function OperationForm({ resource }: { resource: ResourceModel }) {
     <Form onSubmit={submit}>
       <Stack gap="4">
         <Heading as="h3" size="md"><Trans>Change the amount</Trans></Heading>
-        {error && <OperationError error={error} />}
-        <FormNumber required name="amount" label={<Trans>Amount</Trans>} min={0} />
+        {error && <OperationError error={error} operation={failed} />}
+        <FormNumber required name="amount" label={<Trans>Amount</Trans>} min={0} validate={maxNumber(MAX_AMOUNT)} />
         {/* an empty comment is not sent */}
-        <FormText name="message" label={<Trans>Comment</Trans>} transform={(text) => text || undefined} />
+        <FormText name="message" label={<Trans>Comment</Trans>} transform={(text) => text || undefined} maxLength={500} />
         <HStack>
           {operations.map((operation) => <OperationButton key={operation} operation={operation} running={running} />)}
         </HStack>
@@ -69,7 +70,9 @@ function OperationButton({ operation, running }: { operation: ResourceOperation,
   )
 }
 
-function OperationError({ error }: { error: Error }) {
+function OperationError({ error, operation }: { error: Error, operation: ResourceOperation }) {
+  // with what is there already
+  if (error instanceof RequestError && error.status === 409 && operation === "push") return <ErrorMessage><Trans>There would be too much of this resource</Trans></ErrorMessage>
   if (error instanceof RequestError && error.status === 409) return <ErrorMessage><Trans>There is not enough of this resource</Trans></ErrorMessage>
   // somebody has just changed the status
   if (error instanceof RequestError && error.status === 423) return <ErrorMessage><Trans>Only an active resource can be added and taken</Trans></ErrorMessage>

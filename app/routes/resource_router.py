@@ -2,6 +2,7 @@ import typing
 from fastapi import Depends, Query
 from pydantic import BaseModel, Field
 from app.models.resource import ResourceOperation
+from app.schemes.fields import Amount, Text
 from app.schemes.resource import Resource, ResourceBase, ResourceCreate
 from app.cruds import ResourceCruds
 from app.roles import DepartmentUserRole, SupervisorRole, AdminRole
@@ -10,11 +11,11 @@ from .__define_crud_router__ import __define_crud_router__, create_cruds_depende
 class IndexParams(BaseModel):
     department_id: int | None = None
     # fuzzy, in the code and params
-    search: typing.Annotated[str | None, Query(max_length=100)] = None
+    search: typing.Annotated[Text | None, Query(max_length=100)] = None
 
 class ResourceOperationParms(BaseModel):
-    amount: int = Field(ge=0)
-    message: typing.Optional[str] = None
+    amount: Amount
+    message: typing.Optional[Text] = Field(None, max_length=500)
 
 cruds_dependency = create_cruds_dependency(ResourceCruds)
 

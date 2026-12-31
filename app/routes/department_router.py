@@ -2,7 +2,7 @@ import typing
 from fastapi import Depends
 from pydantic import BaseModel
 from app.cruds.departments_cruds import DepartmentsCruds
-from app.schemes.department import Department, DepartmentBase, DepartmentDefinitions
+from app.schemes.department import Department, DepartmentChange, DepartmentDefinitions
 from app.roles import SupervisorRole
 from .__define_crud_router__ import __define_crud_router__, create_cruds_dependency, require_guard
 
@@ -14,7 +14,7 @@ cruds_dependency = create_cruds_dependency(DepartmentsCruds)
 def path_department(id: int) -> int:
     return id
 
-department_router = __define_crud_router__("departments", DepartmentsCruds, IndexParams, Department, DepartmentBase, cruds_dependecy=cruds_dependency)
+department_router = __define_crud_router__("departments", DepartmentsCruds, IndexParams, Department, DepartmentChange, cruds_dependecy=cruds_dependency)
 
 
 # Not only for admins: supervisors create resources in their department and need its types and parameters.

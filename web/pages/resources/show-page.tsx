@@ -28,7 +28,7 @@ export function ResourceShowPage() {
 function ResourceDetails({ resource }: { resource: ResourceModel }) {
   const { t } = useLingui()
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg">{resource.code}</Heading>
       <DataList.Root orientation="horizontal">
         <DataList.Item>

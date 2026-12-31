@@ -18,7 +18,7 @@ export function UserPasswordPage() {
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the user</Trans></ErrorMessage>
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg"><Trans>Change password: {user.username}</Trans></Heading>
       <PasswordForm userId={user.id} />
       <Button asChild size="sm" variant="outline" alignSelf="flex-start"><Link to={`../${user.id}`}><Trans>Back to the user</Trans></Link></Button>

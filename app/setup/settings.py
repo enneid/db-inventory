@@ -20,7 +20,7 @@ database["DATABASE_URL"] = database['ENGINE']+\
         database["HOST"]+":"+database["PORT"]+"/"+database["NAME"]  
 logger = config.pop('logger')
 logger["hide_parameters"] = is_enabled("logger.hide_parameters", logger["hide_parameters"])
-debug =config["debug"]
+debug: bool = is_enabled("debug", config["debug"])
 auto_console = config["auto_console"]
 secret_keys = config["secret_keys"]
 auth = config["auth"]

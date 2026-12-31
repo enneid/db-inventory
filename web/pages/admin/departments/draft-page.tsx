@@ -27,7 +27,7 @@ export function DepartmentDraftPage() {
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not prepare a new department</Trans></ErrorMessage>
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg"><Trans>New department</Trans></Heading>
       <DepartmentForm {...form} />
     </Stack>

@@ -9,6 +9,9 @@ from app.schemes import ResourceStatus
 from .app_model import AppModel
 from app import descriptors
 
+MAX_CODE_LENGTH: int = 50
+
+
 class ResourceOperation(Enum):
     PUSH = "PUSH"
     POP = "POP"
@@ -24,7 +27,7 @@ class Resource(AppModel):
     __tablename__ = "resources"
 
 
-    code: Mapped[str] = mapped_column(String(50), index=True, unique=True)
+    code: Mapped[str] = mapped_column(String(MAX_CODE_LENGTH), index=True, unique=True)
     params: Mapped[str] = mapped_column(String(300), index=True)
     department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id", ondelete="SET NULL"), index=True)
     department: Mapped[Department | None] = relationship("Department")

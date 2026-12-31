@@ -1,7 +1,8 @@
-import { Button, Heading, Stack } from "@chakra-ui/react";
+import { Box, Button, Heading, Stack } from "@chakra-ui/react";
 import { Trans } from "@lingui/react/macro";
 import { ErrorMessage } from "app-components/error-message";
 import { Form, FormText } from "app-components/form";
+import { FullPage } from "app-components/full-page";
 import { useService } from "app-web/registry";
 import { AuthService, Credentials } from "app-services/auth-service";
 import { RequestError } from "app-services/request-service";
@@ -15,15 +16,19 @@ function useLoginForm() {
 export function LoginPage() {
   const { submit, isPending, error } = useLoginForm()
   return (
-    <Form onSubmit={submit}>
-      <Stack gap="4" w="sm" maxW="full" p="6" borderWidth="1px" borderRadius="md" bg="bg.panel" color="fg">
-        <Heading as="h1" size="xl"><Trans>Log in</Trans></Heading>
-        <LoginError error={error} />
-        <FormText required name="username" label={<Trans>Username</Trans>} autoComplete="username" autoFocus />
-        <FormText required name="password" label={<Trans>Password</Trans>} type="password" autoComplete="current-password" />
-        <Button type="submit" loading={isPending}><Trans>Log in</Trans></Button>
-      </Stack>
-    </Form>
+    <FullPage>
+      <Box w="full" maxW="sm" p="6" borderWidth="1px" borderRadius="md">
+        <Form onSubmit={submit}>
+          <Stack gap="4">
+            <Heading as="h1" size="xl"><Trans>Log in</Trans></Heading>
+            <LoginError error={error} />
+            <FormText required name="username" label={<Trans>Username</Trans>} autoComplete="username" autoFocus />
+            <FormText required name="password" label={<Trans>Password</Trans>} type="password" autoComplete="current-password" />
+            <Button type="submit" loading={isPending}><Trans>Log in</Trans></Button>
+          </Stack>
+        </Form>
+      </Box>
+    </FullPage>
   )
 }
 

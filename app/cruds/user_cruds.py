@@ -16,7 +16,7 @@ class UserCruds(BaseCruds[models.User]):
     __model__ = models.User
 
     __create_scheme__ = schemes.UserCreate
-    __change_scheme__ = schemes.UserBase
+    __change_scheme__ = schemes.UserChange
 
     def prepare_create(self, params: schemes.UserCreate) -> models.User:
         user_params = schemes.UserBase.model_validate(params.model_dump(exclude={"password"}))
@@ -26,7 +26,7 @@ class UserCruds(BaseCruds[models.User]):
 
     # An admin can not take the access away from themselves. The one who makes the change stays an admin,
     # so the system always has one.
-    def prepare_update(self, params: schemes.UserBase, resource: models.User | None = None) -> models.User:
+    def prepare_update(self, params: schemes.UserChange, resource: models.User | None = None) -> models.User:
         role = params.model_dump(exclude_unset=True).get("role")
         # roles are stored uppercased (User.convert_upper)
         if self.is_own_record() and role is not None and role.upper() != self.record.role:

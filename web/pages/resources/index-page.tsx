@@ -3,9 +3,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "react-router";
 import { EditCell } from "app-components/edit-cell";
 import { useCan } from "app-components/guard";
-import { HeaderContent } from "app-components/header-content";
+import { SlotContent } from "app-components/layout";
 import { ListFilters } from "app-components/list-filters";
 import { ResourceList } from "app-components/resource-list";
+import { TextLink } from "app-components/text-link";
 import { userDepartment } from "app-libs/roles";
 import { useOwnDepartment } from "app-libs/use-own-department";
 import { ResourceModel } from "app-services/cruds/resource-cruds";
@@ -15,11 +16,11 @@ import { STATUS_TEXTS } from "./status-texts";
 
 export function ResourceIndexPage() {
   return (
-    <Stack as="section" gap="4" p="4">
-      <HeaderContent>
+    <Stack as="section" gap="4">
+      <SlotContent name="header">
         <Box flex="1"><ListFilters><ResourceFilters /></ListFilters></Box>
         <ResourcesHeader />
-      </HeaderContent>
+      </SlotContent>
       <Heading as="h2" size="lg"><Trans>Resources</Trans></Heading>
       <AccessibleResources />
     </Stack>
@@ -59,7 +60,7 @@ function ResourceRow({ record }: { record: ResourceModel }) {
   const { t } = useLingui()
   return (
     <Table.Row>
-      <Table.Cell><Link to={String(record.id)}>{record.code}</Link></Table.Cell>
+      <Table.Cell><TextLink to={String(record.id)}>{record.code}</TextLink></Table.Cell>
       <Table.Cell>{record.department_code}</Table.Cell>
       <Table.Cell textAlign="end">{record.amount}</Table.Cell>
       <Table.Cell>{t(STATUS_TEXTS[record.status])}</Table.Cell>

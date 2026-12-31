@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app import schemes
 from app.libs.action_log import log_action, log_failed_login
 from app.libs.crypto import verify_hash
+from app.libs.validators import UNSAVABLE
 from app.models.user import User
 from app.setup.database import db_session
 from app.setup.settings import auth, is_enabled, secret_keys
@@ -56,6 +57,8 @@ def unauthorized(detail: str) -> HTTPException:
 
 
 def authenticate_user(db: Session, username: str, password: str) -> User | None:
+    # the query could not be sent
+    if UNSAVABLE.search(username): return None
     # usernames are stored uppercased (User.convert_upper)
     user = db.scalar(select(User).where(User.username == username.upper()))
     if user is None or not user.active:
@@ -110,11 +113,13 @@ def get_current_user(token: str | None = Depends(oauth2_scheme),
     return user_from_token(db, token or access_token, "access")
 
 
-def set_auth_cookies(response: Response, user: User) -> None:
+def start_session(response: Response, user: User) -> schemes.UserSession:
     response.set_cookie(ACCESS_COOKIE, create_access_token(user), max_age=int(ACCESS_TOKEN_LIFETIME.total_seconds()),
                         path="/", httponly=COOKIE_HTTPONLY, secure=COOKIE_SECURE, samesite="strict")
     response.set_cookie(REFRESH_COOKIE, create_refresh_token(user), max_age=int(REFRESH_TOKEN_LIFETIME.total_seconds()),
                         path=REFRESH_COOKIE_PATH, httponly=True, secure=COOKIE_SECURE, samesite="strict")
+    return schemes.UserSession(**schemes.User.model_validate(user).model_dump(),
+                               expires_in=int(ACCESS_TOKEN_LIFETIME.total_seconds()))
 
 
 auth_router = APIRouter(tags=["auth"])
@@ -133,20 +138,18 @@ def read_users_me(current_user: User = Depends(get_current_user)):
 
 # --- sessions in cookies, used by the web client ---
 
-@auth_router.post("/auth/login", response_model=schemes.User)
-def login(credentials: Credentials, response: Response, db: Session = Depends(db_session)):
+@auth_router.post("/auth/login", response_model=schemes.UserSession)
+def login(credentials: Credentials, response: Response, db: Session = Depends(db_session)) -> schemes.UserSession:
     user = log_in(db, credentials.username, credentials.password)
-    set_auth_cookies(response, user)
-    return user
+    return start_session(response, user)
 
 
-@auth_router.post("/auth/refresh", response_model=schemes.User)
+@auth_router.post("/auth/refresh", response_model=schemes.UserSession)
 def refresh(response: Response,
             refresh_token: str | None = Cookie(default=None, alias=REFRESH_COOKIE, include_in_schema=False),
-            db: Session = Depends(db_session)):
+            db: Session = Depends(db_session)) -> schemes.UserSession:
     user = user_from_token(db, refresh_token, "refresh")
-    set_auth_cookies(response, user)
-    return user
+    return start_session(response, user)
 
 
 @auth_router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)

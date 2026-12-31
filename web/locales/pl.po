@@ -19,19 +19,19 @@ msgstr "Aktywowano"
 msgid "Active"
 msgstr "Aktywny"
 
-#: web/pages/resources/operation-form.tsx:15
+#: web/pages/resources/operation-form.tsx:16
 msgid "Add"
 msgstr "Dodaj"
 
-#: web/pages/admin/departments/index-page.tsx:23
+#: web/pages/admin/departments/index-page.tsx:24
 msgid "Add department"
 msgstr "Dodaj departament"
 
-#: web/pages/resources/index-page.tsx:36
+#: web/pages/resources/index-page.tsx:37
 msgid "Add resource"
 msgstr "Dodaj zasób"
 
-#: web/pages/admin/users/index-page.tsx:23
+#: web/pages/admin/users/index-page.tsx:24
 msgid "Add user"
 msgstr "Dodaj użytkownika"
 
@@ -48,9 +48,9 @@ msgid "All operations"
 msgstr "Wszystkie operacje"
 
 #: web/pages/entries/entry-list.tsx:39
-#: web/pages/resources/form.tsx:74
-#: web/pages/resources/index-page.tsx:51
-#: web/pages/resources/operation-form.tsx:45
+#: web/pages/resources/form.tsx:75
+#: web/pages/resources/index-page.tsx:52
+#: web/pages/resources/operation-form.tsx:46
 #: web/pages/resources/show-page.tsx:39
 msgid "Amount"
 msgstr "Ilość"
@@ -69,15 +69,15 @@ msgstr "Wróć do listy"
 msgid "Back to the user"
 msgstr "Wróć do użytkownika"
 
-#: web/pages/admin/departments/form.tsx:29
-#: web/pages/admin/users/form.tsx:34
+#: web/pages/admin/departments/form.tsx:30
+#: web/pages/admin/users/form.tsx:35
 #: web/pages/resources/delete-button.tsx:38
 #: web/pages/resources/edit-page.tsx:67
-#: web/pages/resources/form.tsx:78
+#: web/pages/resources/form.tsx:79
 msgid "Cancel"
 msgstr "Anuluj"
 
-#: web/components/user-menu.tsx:19
+#: web/components/layout/user-menu.tsx:28
 #: web/pages/admin/users/show-page.tsx:43
 #: web/pages/user-profile-page.tsx:16
 msgid "Change password"
@@ -88,14 +88,18 @@ msgstr "Zmień hasło"
 msgid "Change password: {0}"
 msgstr "Zmień hasło: {0}"
 
-#: web/pages/resources/operation-form.tsx:43
+#: web/pages/resources/operation-form.tsx:44
 msgid "Change the amount"
 msgstr "Zmiana ilości"
 
-#: web/pages/admin/departments/form.tsx:25
-#: web/pages/admin/departments/index-page.tsx:31
+#: web/pages/layout/nav-drawer.tsx:30
+msgid "Close"
+msgstr "Zamknij"
+
+#: web/pages/admin/departments/form.tsx:26
+#: web/pages/admin/departments/index-page.tsx:32
 #: web/pages/admin/departments/show-page.tsx:29
-#: web/pages/resources/index-page.tsx:49
+#: web/pages/resources/index-page.tsx:50
 msgid "Code"
 msgstr "Kod"
 
@@ -105,19 +109,19 @@ msgid "Code or parameters"
 msgstr "Kod lub parametry"
 
 #: web/pages/entries/entry-list.tsx:43
-#: web/pages/resources/operation-form.tsx:47
+#: web/pages/resources/operation-form.tsx:48
 msgid "Comment"
 msgstr "Komentarz"
 
-#: web/pages/resources/operation-form.tsx:76
+#: web/pages/resources/operation-form.tsx:79
 msgid "Could not change the amount"
 msgstr "Nie udało się zmienić ilości"
 
-#: web/components/password-form.tsx:38
+#: web/components/password-form.tsx:39
 msgid "Could not change the password"
 msgstr "Nie udało się zmienić hasła"
 
-#: web/components/auth-gate.tsx:19
+#: web/components/auth-gate.tsx:20
 msgid "Could not check the session"
 msgstr "Nie udało się sprawdzić sesji"
 
@@ -125,7 +129,7 @@ msgstr "Nie udało się sprawdzić sesji"
 msgid "Could not delete the resource"
 msgstr "Nie udało się usunąć zasobu"
 
-#: web/components/config-gate.tsx:25
+#: web/components/config-gate.tsx:26
 msgid "Could not load the configuration"
 msgstr "Nie udało się wczytać konfiguracji"
 
@@ -158,7 +162,7 @@ msgstr "Nie udało się pobrać typów zasobów"
 msgid "Could not load the user"
 msgstr "Nie udało się pobrać użytkownika"
 
-#: web/pages/login-page.tsx:35
+#: web/pages/login-page.tsx:40
 msgid "Could not log in"
 msgstr "Nie udało się zalogować"
 
@@ -174,7 +178,7 @@ msgstr "Nie udało się przygotować nowego zasobu"
 msgid "Could not prepare a new user"
 msgstr "Nie udało się przygotować nowego użytkownika"
 
-#: web/pages/admin/departments/form.tsx:24
+#: web/pages/admin/departments/form.tsx:25
 msgid "Could not save the department"
 msgstr "Nie udało się zapisać departamentu"
 
@@ -183,11 +187,11 @@ msgstr "Nie udało się zapisać departamentu"
 msgid "Could not save the resource"
 msgstr "Nie udało się zapisać zasobu"
 
-#: web/pages/admin/users/form.tsx:27
+#: web/pages/admin/users/form.tsx:28
 msgid "Could not save the user"
 msgstr "Nie udało się zapisać użytkownika"
 
-#: web/components/password-form.tsx:39
+#: web/components/password-form.tsx:40
 msgid "Current password"
 msgstr "Obecne hasło"
 
@@ -209,18 +213,18 @@ msgstr "Usunięto"
 
 #: web/components/department-filter.tsx:24
 #: web/pages/admin/users/department-select.tsx:29
-#: web/pages/admin/users/index-page.tsx:33
+#: web/pages/admin/users/index-page.tsx:34
 #: web/pages/admin/users/show-page.tsx:37
 #: web/pages/entries/entry-list.tsx:41
 #: web/pages/resources/department-field.tsx:22
 #: web/pages/resources/department-field.tsx:42
-#: web/pages/resources/index-page.tsx:50
+#: web/pages/resources/index-page.tsx:51
 #: web/pages/resources/show-page.tsx:35
 msgid "Department"
 msgstr "Departament"
 
-#: web/components/nav-menu.tsx:19
-#: web/pages/admin/departments/index-page.tsx:13
+#: web/pages/admin/departments/index-page.tsx:14
+#: web/pages/layout/nav-menu.tsx:17
 msgid "Departments"
 msgstr "Departamenty"
 
@@ -244,16 +248,12 @@ msgstr "Edycja departamentu"
 msgid "Edit user"
 msgstr "Edycja użytkownika"
 
-#: web/components/nav-menu.tsx:18
 #: web/pages/entries/entry-history.tsx:28
+#: web/pages/layout/nav-menu.tsx:16
 msgid "History"
 msgstr "Historia"
 
-#: web/components/nav-menu.tsx:16
-msgid "Home"
-msgstr "Strona główna"
-
-#: web/pages/login-page.tsx:33
+#: web/pages/login-page.tsx:38
 msgid "Incorrect username or password"
 msgstr "Błędna nazwa użytkownika lub hasło"
 
@@ -266,12 +266,12 @@ msgctxt "operation"
 msgid "Locked"
 msgstr "Zablokowano"
 
-#: web/pages/login-page.tsx:20
-#: web/pages/login-page.tsx:24
+#: web/pages/login-page.tsx:23
+#: web/pages/login-page.tsx:27
 msgid "Log in"
 msgstr "Zaloguj się"
 
-#: web/components/user-menu.tsx:20
+#: web/components/layout/user-menu.tsx:29
 msgid "Log out"
 msgstr "Wyloguj"
 
@@ -279,12 +279,17 @@ msgstr "Wyloguj"
 msgid "Marked as obsolete"
 msgstr "Wycofano"
 
+#: web/pages/layout/nav-drawer.tsx:19
+#: web/pages/layout/nav-drawer.tsx:25
+msgid "Menu"
+msgstr "Menu"
+
 #: web/pages/entries/entry-history.tsx:27
 msgid "My history"
 msgstr "Moja historia"
 
-#: web/pages/admin/departments/form.tsx:26
-#: web/pages/admin/departments/index-page.tsx:32
+#: web/pages/admin/departments/form.tsx:27
+#: web/pages/admin/departments/index-page.tsx:33
 #: web/pages/admin/departments/show-page.tsx:33
 msgid "Name"
 msgstr "Nazwa"
@@ -293,7 +298,7 @@ msgstr "Nazwa"
 msgid "New department"
 msgstr "Nowy departament"
 
-#: web/components/password-form.tsx:40
+#: web/components/password-form.tsx:42
 msgid "New password"
 msgstr "Nowe hasło"
 
@@ -323,8 +328,8 @@ msgstr "Brak rekordów"
 msgid "Obsolete"
 msgstr "Wycofany"
 
-#: web/pages/resources/operation-form.tsx:39
-#: web/pages/resources/operation-form.tsx:75
+#: web/pages/resources/operation-form.tsx:40
+#: web/pages/resources/operation-form.tsx:78
 msgid "Only an active resource can be added and taken"
 msgstr "Dodawać i pobierać można tylko aktywny zasób"
 
@@ -337,8 +342,8 @@ msgstr "Dodawać i pobierać można tylko aktywny zasób, a usunąć tylko wycof
 msgid "Operation"
 msgstr "Operacja"
 
-#: web/pages/admin/users/form.tsx:43
-#: web/pages/login-page.tsx:23
+#: web/pages/admin/users/form.tsx:45
+#: web/pages/login-page.tsx:26
 msgid "Password"
 msgstr "Hasło"
 
@@ -346,7 +351,7 @@ msgstr "Hasło"
 msgid "Previous page"
 msgstr "Poprzednia strona"
 
-#: web/components/password-form.tsx:41
+#: web/components/password-form.tsx:43
 msgid "Repeat the new password"
 msgstr "Powtórz nowe hasło"
 
@@ -359,22 +364,22 @@ msgstr "Zasób"
 msgid "Resource or user"
 msgstr "Zasób lub użytkownik"
 
-#: web/components/nav-menu.tsx:17
-#: web/pages/resources/index-page.tsx:23
+#: web/pages/layout/nav-menu.tsx:15
+#: web/pages/resources/index-page.tsx:24
 msgid "Resources"
 msgstr "Zasoby"
 
-#: web/pages/admin/users/form.tsx:54
-#: web/pages/admin/users/index-page.tsx:32
+#: web/pages/admin/users/form.tsx:56
+#: web/pages/admin/users/index-page.tsx:33
 #: web/pages/admin/users/show-page.tsx:33
 msgid "Role"
 msgstr "Rola"
 
-#: web/components/password-form.tsx:42
-#: web/pages/admin/departments/form.tsx:28
-#: web/pages/admin/users/form.tsx:33
+#: web/components/password-form.tsx:44
+#: web/pages/admin/departments/form.tsx:29
+#: web/pages/admin/users/form.tsx:34
 #: web/pages/resources/edit-page.tsx:66
-#: web/pages/resources/form.tsx:77
+#: web/pages/resources/form.tsx:78
 msgid "Save"
 msgstr "Zapisz"
 
@@ -390,17 +395,17 @@ msgstr "Wybierz typ"
 msgid "Select a value"
 msgstr "Wybierz wartość"
 
-#: web/pages/resources/operation-form.tsx:17
+#: web/pages/resources/operation-form.tsx:18
 msgid "Set"
 msgstr "Ustaw"
 
 #: web/pages/resources/edit-page.tsx:60
-#: web/pages/resources/index-page.tsx:52
+#: web/pages/resources/index-page.tsx:53
 #: web/pages/resources/show-page.tsx:43
 msgid "Status"
 msgstr "Status"
 
-#: web/pages/resources/operation-form.tsx:16
+#: web/pages/resources/operation-form.tsx:17
 msgid "Take"
 msgstr "Pobierz"
 
@@ -408,19 +413,31 @@ msgstr "Pobierz"
 msgid "Taken"
 msgstr "Pobrano"
 
-#: web/components/password-form.tsx:52
+#: web/pages/resources/rule-texts.ts:14
+msgid "The code of the resource would be too long: use shorter values"
+msgstr "Kod zasobu byłby za długi: użyj krótszych wartości"
+
+#: web/libs/validators.ts:26
+msgid "The highest value is {max}"
+msgstr "Największa wartość to {max}"
+
+#: web/components/password-form.tsx:54
 msgid "The password has been changed"
 msgstr "Hasło zostało zmienione"
 
-#: web/components/password-form.tsx:15
+#: web/components/password-form.tsx:16
 msgid "The passwords are different"
 msgstr "Hasła są różne"
 
-#: web/pages/resources/operation-form.tsx:73
+#: web/pages/resources/operation-form.tsx:76
 msgid "There is not enough of this resource"
 msgstr "Nie ma wystarczającej ilości tego zasobu"
 
-#: web/pages/resources/rule-texts.ts:14
+#: web/pages/resources/operation-form.tsx:75
+msgid "There would be too much of this resource"
+msgstr "Tego zasobu byłoby za dużo"
+
+#: web/pages/resources/rule-texts.ts:15
 msgid "This department does not exist"
 msgstr "Ten departament nie istnieje"
 
@@ -432,7 +449,7 @@ msgstr "Ten departament nie ma takiego typu"
 msgid "This department has no resource types"
 msgstr "Ten departament nie ma typów zasobów"
 
-#: web/components/password-form.tsx:27
+#: web/components/password-form.tsx:28
 msgid "This is not your current password"
 msgstr "To nie jest Twoje obecne hasło"
 
@@ -452,10 +469,12 @@ msgstr "Ta wartość jest wyłączona"
 msgid "This value is not on the list"
 msgstr "Tej wartości nie ma na liście"
 
+#: web/libs/validators.ts:18
 #: web/pages/resources/rule-texts.ts:7
 msgid "This value is required"
 msgstr "Ta wartość jest wymagana"
 
+#: web/libs/validators.ts:22
 #: web/pages/resources/rule-texts.ts:12
 msgid "This value is too long"
 msgstr "Ta wartość jest za długa"
@@ -476,25 +495,21 @@ msgstr "Typ"
 msgid "User"
 msgstr "Użytkownik"
 
-#: web/pages/admin/users/form.tsx:28
-#: web/pages/admin/users/index-page.tsx:31
+#: web/pages/admin/users/form.tsx:29
+#: web/pages/admin/users/index-page.tsx:32
 #: web/pages/admin/users/show-page.tsx:29
-#: web/pages/login-page.tsx:22
+#: web/pages/login-page.tsx:25
 msgid "Username"
 msgstr "Nazwa użytkownika"
 
-#: web/components/nav-menu.tsx:20
-#: web/pages/admin/users/index-page.tsx:13
+#: web/pages/admin/users/index-page.tsx:14
+#: web/pages/layout/nav-menu.tsx:18
 msgid "Users"
 msgstr "Użytkownicy"
 
 #: web/pages/resources/delete-button.tsx:37
 msgid "Yes, delete"
 msgstr "Tak, usuń"
-
-#: web/pages/resources/access.tsx:33
-#~ msgid "You are not assigned to any department"
-#~ msgstr "Nie masz przypisanego departamentu"
 
 #: web/components/guard.tsx:32
 msgid "You do not have access to this page"

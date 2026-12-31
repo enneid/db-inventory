@@ -1,5 +1,5 @@
 from app.models.department import Department
-from app.models.resource import Resource
+from app.models.resource import MAX_CODE_LENGTH, Resource
 from app.schemes import ResourceParam, ResourceProblem, ResourceRule, ResourceType
 from app.errors import AppError
 from fastapi import status
@@ -33,7 +33,10 @@ class ResourceSetup:
             parts.append(f"{k.upper()}#{params[k]}".upper())
             codes.append(params[k].upper())
         self.resource.params = " ".join([f"TYPE#{type.name.upper()}"]+parts)
-        self.resource.code =  "/".join([self.department.code, type.code]+codes)
+        code: str = "/".join([self.department.code, type.code]+codes)
+        # no single parameter is to blame, so the problem belongs to the type
+        if len(code) > MAX_CODE_LENGTH: raise InvalidResourceParam([ResourceProblem(param='type', rule=ResourceRule.CODE_TOO_LONG)])
+        self.resource.code = code
 
     def validate_params(self, type: ResourceType, params: dict[str, str]):
         definitions = self.department.params()

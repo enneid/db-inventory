@@ -1,9 +1,9 @@
 import { createContext, use } from "react";
 import { Table } from "@chakra-ui/react";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Link } from "react-router";
 import { CrudScope } from "app-components/crud-scope";
 import { ResourceList } from "app-components/resource-list";
+import { TextLink } from "app-components/text-link";
 import { EntryCruds, EntryModel } from "app-services/cruds/entry-cruds";
 import { OPERATION_TEXTS } from "./operation-texts";
 
@@ -71,5 +71,5 @@ function Operation({ name }: { name: string }) {
 function ResourceLink({ entry }: { entry: EntryModel }) {
   // the resource has been deleted
   if (entry.resource_id === null) return entry.resource_code
-  return <Link to={`/resources/${entry.resource_id}`}>{entry.resource_code}</Link>
+  return <TextLink to={`/resources/${entry.resource_id}`}>{entry.resource_code}</TextLink>
 }

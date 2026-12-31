@@ -28,7 +28,7 @@ export function DepartmentEditPage() {
   if (isPending) return <Spinner />
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the department</Trans></ErrorMessage>
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg"><Trans>Edit department</Trans></Heading>
       <DepartmentForm {...form} />
     </Stack>

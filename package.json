@@ -7,12 +7,15 @@
     "setup": "pipenv install --dev && yarn install && mkdir -p public/config && pipenv run python run database/setup",
     "start": "concurrently --kill-others --names api,web --prefix-colors blue,magenta \"pipenv run python server.py\" \"yarn dev\"",
     "dev": "node node_scripts/prepare_config && vite",
-    "dev:nginx": "DBINVENTORY_BASE_PATH=/db-inventory/ DBINVENTORY_ORIGIN_FROM_BASE=true DBINVENTORY_API_BASE_PATH=/db-inventory/api/ npm run dev",
+    "dev:nginx": "DBINVENTORY_BASE_PATH=/db-inventory/ DBINVENTORY_ORIGIN_FROM_BASE=true DBINVENTORY_API_BASE_PATH=/db-inventory/api/ yarn dev",
     "build": "vite build",
     "preview": "vite preview",
     "update-config": "node  node_scripts/prepare_config",
     "test": "vitest",
     "test_api": "pipenv run pytest",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui-host=0.0.0.0 --ui-port=15180",
+    "e2e:serve": "node e2e/serve.mts",
     "extract": "lingui extract"
   },
   "dependencies": {
@@ -33,6 +36,7 @@
   "devDependencies": {
     "@lingui/cli": "^6.13.0",
     "@lingui/vite-plugin": "^6.13.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

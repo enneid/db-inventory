@@ -5,6 +5,7 @@ import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ErrorMessage } from "app-components/error-message";
 import { Form, type FormErrors, FormText } from "app-components/form";
+import { MAX_PASSWORD_BYTES, maxBytes } from "app-libs/validators";
 import { AuthService, PasswordChange } from "app-services/auth-service";
 import { RequestError } from "app-services/request-service";
 import { useService } from "app-web/registry";
@@ -37,8 +38,9 @@ export function PasswordForm({ userId }: { userId: number }) {
         {isSuccess && <PasswordChanged />}
         {error && <ErrorMessage error={error}><Trans>Could not change the password</Trans></ErrorMessage>}
         {isOwn && <FormText required name="old_password" label={<Trans>Current password</Trans>} type="password" autoComplete="current-password" error={oldError} />}
-        <FormText required name="new_password" label={<Trans>New password</Trans>} type="password" autoComplete="new-password" maxLength={72} />
-        <FormText required name="repeated_password" label={<Trans>Repeat the new password</Trans>} type="password" autoComplete="new-password" maxLength={72} />
+        {/* no maxLength: it would cut a pasted password without a word */}
+        <FormText required name="new_password" label={<Trans>New password</Trans>} type="password" autoComplete="new-password" validate={maxBytes(MAX_PASSWORD_BYTES)} />
+        <FormText required name="repeated_password" label={<Trans>Repeat the new password</Trans>} type="password" autoComplete="new-password" />
         <Button type="submit" size="sm" alignSelf="flex-start" loading={isPending}><Trans>Save</Trans></Button>
       </Stack>
     </Form>

@@ -1,7 +1,7 @@
 import typing
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from datetime import  datetime
+from pydantic import ConfigDict
 
+from .fields import JsonObject, Name, Password, RoleName
 from .scheme_base import SchemeBase,TimestampScheme
 
 
@@ -11,24 +11,31 @@ class UserBase(SchemeBase):
     role: str
     jsondata: dict
     department_id: typing.Optional[int] = None
-   
-class UserCreate(UserBase):
-    password: str
+
+
+class UserChange(UserBase):
+    """UserBase only reads, so it accepts also what was saved before these rules."""
+    username: Name
+    role: RoleName
+    jsondata: JsonObject
+
+
+class UserCreate(UserChange):
+    password: Password
 
 
 class UserPasswordChange(SchemeBase):
     id: typing.Optional[int] = None
-    new_password: str = Field(min_length=1)
+    new_password: Password
     old_password: typing.Optional[str] = None
 
-    @field_validator("new_password")
-    @classmethod
-    def _bcrypt_limit(cls, value: str) -> str:
-        # bytes, not characters: "ą" takes two
-        if len(value.encode()) > 72:
-            raise ValueError("password can not be longer than 72 bytes")
-        return value
 
 class User(UserBase, TimestampScheme):
     department_code: typing.Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserSession(User):
+    """The logged in user and the time after which the client has to refresh the session."""
+    # seconds, not a date: the clock of the client may be wrong
+    expires_in: int

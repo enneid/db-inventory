@@ -65,9 +65,14 @@ function ListContent<T extends { id: Id }>({ header: Header, row: Row, records, 
   if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the list</Trans></ErrorMessage>
   if (!records.length) return <Text><Trans>No records</Trans></Text>
   return (
-    <Table.Root size="sm">
-      <Table.Header><Header /></Table.Header>
-      <Table.Body>{records.map((record) => <Row key={record.id} record={record} />)}</Table.Body>
-    </Table.Root>
+    <Table.ScrollArea borderWidth="1px" borderRadius="md">
+      <Table.Root size="sm">
+        <Table.Header><Header /></Table.Header>
+        {/* the frame already draws the line under the last row */}
+        <Table.Body css={{ "& tr:last-child td": { borderBottomWidth: 0 } }}>
+          {records.map((record) => <Row key={record.id} record={record} />)}
+        </Table.Body>
+      </Table.Root>
+    </Table.ScrollArea>
   )
 }

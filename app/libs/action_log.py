@@ -8,7 +8,8 @@ if typing.TYPE_CHECKING:
 
 logger: logging.Logger = logging.getLogger("app.actions")
 
-LINE_BREAKS: re.Pattern[str] = re.compile(r"[\x00-\x1f\x7f\x85\u2028\u2029]")
+# and halves of surrogate pairs, which can not be written to the file
+LINE_BREAKS: re.Pattern[str] = re.compile(r"[\x00-\x1f\x7f\x85\u2028\u2029\ud800-\udfff]")
 
 
 def one_line(text: object) -> str:

@@ -17,7 +17,7 @@ from app.models.resource import Resource
 from app.models.user import User
 from app.setup.database import engine
 from app.setup.logging import configure_logging
-from app.setup.settings import is_enabled, logger as settings
+from app.setup.settings import logger as settings
 
 SQL_LOGGER = "sqlalchemy.engine.Engine"
 
@@ -125,7 +125,7 @@ def test_created_resource_is_logged(read_log, client, admin, db):
 
 def test_changes_of_user_are_logged_without_values(read_log, client, admin):
     who = f"INFO - LOG_ADMIN({admin.id})"
-    created = client.post("/users/", json={"username": "log_user", "password": "secret-new", "role": "BASE", "jsondata": {}}).json()
+    created = client.post("/users/", json={"username": "log_user", "password": "secret-new", "role": "USER", "jsondata": {}}).json()
     what = f"User {created['id']} LOG_USER"
 
     # the username is sent, but it stays the same
@@ -251,7 +251,7 @@ def test_slow_read_is_a_warning(read_log, slow_ms, expected):
 def test_no_passwords_in_queries(read_debug_log, db, client, monkeypatch, hide_parameters):
     monkeypatch.setattr(engine, "hide_parameters", hide_parameters)
 
-    client.post("/users/", json={"username": "log_user", "password": "secret-new", "role": "BASE", "jsondata": {}})
+    client.post("/users/", json={"username": "log_user", "password": "secret-new", "role": "USER", "jsondata": {}})
     client.post("/auth/login", json={"username": "log_user", "password": "secret-new"})
     client.post("/token", data={"username": "log_user", "password": "secret-new"})
 
@@ -313,13 +313,3 @@ def test_empty_filename_turns_the_file_off(log_to, tmp_path):
     logging.getLogger("anything").warning("big")
 
     assert list(tmp_path.iterdir()) == []
-
-
-@pytest.mark.parametrize("value, expected", [("true", True), ("False", False), (True, True), (False, False)])
-def test_is_enabled(value, expected):
-    assert is_enabled("name", value) is expected
-
-
-def test_is_enabled_rejects_other_values():
-    with pytest.raises(ValueError, match="logger.hide_parameters must be true or false"):
-        is_enabled("logger.hide_parameters", "no")

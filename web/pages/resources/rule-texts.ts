@@ -11,5 +11,6 @@ export const RULE_TEXTS: Record<ResourceRule, MessageDescriptor> = {
   notInValues: msg`This value is not on the list`,
   tooLong: msg`This value is too long`,
   notAllowed: msg`This type does not have this parameter`,
+  codeTooLong: msg`The code of the resource would be too long: use shorter values`,
   notFound: msg`This department does not exist`,
 }

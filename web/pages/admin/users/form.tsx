@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { Link } from "react-router";
 import { ErrorMessage } from "app-components/error-message";
 import { Form, FormSelect, FormText } from "app-components/form";
+import { MAX_PASSWORD_BYTES, maxBytes, notBlank } from "app-libs/validators";
 import { USER_ROLES, UserModel } from "app-services/cruds/user-cruds";
 import { DepartmentSelect } from "./department-select";
 
@@ -25,7 +26,7 @@ export function UserForm({ values, isSaving, error, onSave, cancelTo, withPasswo
     <Form onSubmit={onSave}>
       <Stack gap="4">
         {error && <ErrorMessage error={error}><Trans>Could not save the user</Trans></ErrorMessage>}
-        <FormText required name="username" label={<Trans>Username</Trans>} defaultValue={values.username} maxLength={50} autoComplete="off" />
+        <FormText required name="username" label={<Trans>Username</Trans>} defaultValue={values.username} maxLength={50} validate={notBlank()} autoComplete="off" />
         {withPassword && <PasswordField />}
         <RoleSelect current={values.role} />
         <DepartmentSelect currentId={values.department_id} currentCode={values.department_code} />
@@ -39,13 +40,14 @@ export function UserForm({ values, isSaving, error, onSave, cancelTo, withPasswo
 }
 
 function PasswordField() {
+  // no maxLength: it would cut a pasted password without a word
   return (
-    <FormText required name="password" label={<Trans>Password</Trans>} type="password" autoComplete="new-password" />
+    <FormText required name="password" label={<Trans>Password</Trans>} type="password" autoComplete="new-password" validate={maxBytes(MAX_PASSWORD_BYTES)} />
   )
 }
 
 function RoleSelect({ current }: { current?: string }) {
-  // a role from outside the list stays selected, so saving does not change it
+  // an old role from outside the list stays visible, but the API saves only the ones from the list
   const roles = !current || USER_ROLES.includes(current) ? USER_ROLES : [current, ...USER_ROLES]
   return (
     <FormSelect

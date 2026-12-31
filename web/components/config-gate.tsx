@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useService } from "app-web/registry";
 import { ErrorMessage } from "./error-message";
+import { FullPage } from "./full-page";
 import { ConfigService } from "app-services/config-service";
 
 function useConfigGate() {
@@ -21,7 +22,7 @@ function useConfigGate() {
 export function ConfigGate({ children }: { children: ReactNode }) {
   const { isPending, error, retry } = useConfigGate()
 
-  if (isPending) return <Spinner />
-  if (error) return <ErrorMessage error={error} onRetry={retry}><Trans>Could not load the configuration</Trans></ErrorMessage>
+  if (isPending) return <FullPage><Spinner /></FullPage>
+  if (error) return <FullPage><ErrorMessage error={error} onRetry={retry}><Trans>Could not load the configuration</Trans></ErrorMessage></FullPage>
   return children
 }

@@ -64,9 +64,14 @@ yarn dev                                 # only the client
 
 ```bash
 yarn test_api               # needs the migrated database; each test is rolled back
-npx vitest run
-npx tsc --noEmit -p .       # types; the build does not check them
+yarn vitest run
+yarn tsc --noEmit -p .      # types; the build does not check them
+yarn e2e                    # Playwright, on a separate database, API and client that it starts itself
+yarn e2e:ui                 # the same step by step, at http://localhost:15180
+yarn e2e:serve              # the application with its own database, new at each start, to click in; http://127.0.0.1:15175
 ```
+
+Before the first `yarn e2e` install the browser: `yarn playwright install --with-deps chromium`.
 
 ## Where to look
 
@@ -76,6 +81,7 @@ config/       settings, API addresses for the client, example data (seed.yml)
 migrations/   Alembic
 scripts/      run with `python run <name>`
 tests/        tests of the API; fixtures/ is shared with the client
+e2e/          Playwright tests of the whole application
 web/          React client: pages, components, services
 ```
 

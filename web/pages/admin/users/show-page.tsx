@@ -22,7 +22,7 @@ export function UserShowPage() {
 
 function UserDetails({ user }: { user: UserModel }) {
   return (
-    <Stack as="section" gap="4" p="4">
+    <Stack as="section" gap="4">
       <Heading as="h2" size="lg">{user.username}</Heading>
       <DataList.Root orientation="horizontal">
         <DataList.Item>
