@@ -1,13 +1,12 @@
 import { useId } from "react";
 import { Input } from "@chakra-ui/react";
 import { FormField, InputFieldProps } from "./form-field";
-import { useFieldValue, ValueProps } from "./_use-field-value";
+import { useFieldValue, ValueProps } from "./_field-value";
 
 interface FormTextProps<V> extends InputFieldProps, ValueProps<string, V> {
   type?: "text" | "password"
   // value with onChange, or only defaultValue
   value?: string
-  defaultValue?: string
   maxLength?: number
   autoComplete?: string
   autoFocus?: boolean
@@ -18,9 +17,9 @@ interface FormTextProps<V> extends InputFieldProps, ValueProps<string, V> {
   suggestions?: string[]
 }
 
-export function FormText<V = string>({ name, type = "text", value, defaultValue, transform, validate, onChange, maxLength, autoComplete, autoFocus, placeholder, compact, suggestions, error, ...field }: FormTextProps<V>) {
+export function FormText<V = string>({ name, type = "text", value, defaultValue, parse, transform, validate, onChange, changeOn, maxLength, autoComplete, autoFocus, placeholder, compact, suggestions, error, ...field }: FormTextProps<V>) {
   const listId = useId()
-  const input = useFieldValue({ name, value, initial: defaultValue ?? "", read: (element: HTMLInputElement) => element.value, transform, validate, onChange, error })
+  const input = useFieldValue({ name, value, initial: "", defaultValue, parse, read: (element: HTMLInputElement) => element.value, transform, validate, onChange, changeOn, error })
   return (
     <FormField {...field} compact={compact} error={input.error}>
       <Input
@@ -28,8 +27,8 @@ export function FormText<V = string>({ name, type = "text", value, defaultValue,
         type={type}
         size={compact ? "xs" : undefined}
         placeholder={placeholder}
-        value={value}
-        defaultValue={defaultValue}
+        value={input.controlledValue}
+        defaultValue={input.defaultValue}
         onChange={(event) => input.change(event.target.value)}
         maxLength={maxLength}
         autoComplete={autoComplete}

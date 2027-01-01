@@ -10,6 +10,7 @@ from app.libs.action_log import one_line
 from app.libs.request_log import set_reject_reason
 
 if typing.TYPE_CHECKING:
+    from app.services.definitions_validator import InvalidDefinitions
     from app.services.resource_setup import InvalidResourceParam
 
 # PostgreSQL error codes
@@ -30,6 +31,11 @@ class RecordNotFound(AppError, LookupError):
     status_code = status.HTTP_404_NOT_FOUND
 
 
+class UnreadableDefinitions(AppError):
+    """Saved before their shape was checked. Not a 500: the client can offer to enter them again."""
+    status_code = status.HTTP_409_CONFLICT
+
+
 def app_error_handler(request: Request, error: AppError) -> JSONResponse:
     set_reject_reason(request, str(error))
     return JSONResponse(status_code=error.status_code, content={"detail": str(error)})
@@ -39,6 +45,13 @@ def resource_error_handler(request: Request, error: "InvalidResourceParam") -> J
     problems = ", ".join(f"{problem.param} {problem.rule.value}" for problem in error.problems)
     set_reject_reason(request, problems)
     # resource validation collects several problems: [{"param": "species", "rule": "required"}, ...]
+    return JSONResponse(status_code=error.status_code, content={"detail": [problem.model_dump() for problem in error.problems]})
+
+
+def definitions_error_handler(request: Request, error: "InvalidDefinitions") -> JSONResponse:
+    # the paths have names from the request, so they can be long
+    set_reject_reason(request, ", ".join(f"{problem.path} {problem.rule.value}" for problem in error.problems)[:200])
+    # [{"path": "types.0.code", "rule": "duplicate"}, ...]
     return JSONResponse(status_code=error.status_code, content={"detail": [problem.model_dump() for problem in error.problems]})
 
 
@@ -78,12 +91,14 @@ def validation_error_handler(request: Request, error: RequestValidationError) ->
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    # the handler of the most specific class wins, so InvalidResourceParam
-    # (a subclass of AppError) gets resource_error_handler instead of app_error_handler
+    # the handler of the most specific class wins, so InvalidResourceParam and InvalidDefinitions
+    # (subclasses of AppError) get their own handlers instead of app_error_handler
+    from app.services.definitions_validator import InvalidDefinitions
     from app.services.resource_setup import InvalidResourceParam
 
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(InvalidResourceParam, resource_error_handler)
+    app.add_exception_handler(InvalidDefinitions, definitions_error_handler)
     app.add_exception_handler(IntegrityError, integrity_error_handler)
     app.add_exception_handler(DataError, data_error_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)

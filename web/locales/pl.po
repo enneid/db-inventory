@@ -7,6 +7,30 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pl\n"
 
+#: web/pages/admin/departments/definitions/definitions-field.tsx:49
+msgid "(no name)"
+msgstr "(bez nazwy)"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:99
+msgid "{count, plural, one {# error} other {# errors}}"
+msgstr "{count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}"
+
+#: web/pages/admin/departments/definitions/rule-texts.ts:27
+msgid "{value}: this value has characters that are not allowed"
+msgstr "{value}: ta wartość zawiera niedozwolone znaki"
+
+#: web/pages/admin/departments/definitions/rule-texts.ts:28
+msgid "{value}: this value is repeated"
+msgstr "{value}: ta wartość się powtarza"
+
+#: web/pages/admin/departments/definitions/rule-texts.ts:26
+msgid "{value}: this value is too long"
+msgstr "{value}: ta wartość jest za długa"
+
+#: web/pages/admin/departments/definitions/type-field.tsx:30
+msgid "A part of the code of a resource"
+msgstr "Część kodu zasobu"
+
 #: web/pages/resources/draft-page.tsx:22
 msgid "A resource with these parameters already exists"
 msgstr "Zasób o tych parametrach już istnieje"
@@ -23,13 +47,26 @@ msgstr "Aktywny"
 msgid "Add"
 msgstr "Dodaj"
 
+#: web/pages/admin/departments/definitions/rule-texts.ts:15
+msgid "Add a value that is not disabled, or allow values outside the list"
+msgstr "Dodaj wartość, która nie jest wyłączona, albo dopuść wartości spoza listy"
+
 #: web/pages/admin/departments/index-page.tsx:24
 msgid "Add department"
 msgstr "Dodaj departament"
 
+#: web/pages/admin/departments/definitions/definitions-field.tsx:81
+#: web/pages/admin/departments/definitions/required-field.tsx:21
+msgid "Add parameter"
+msgstr "Dodaj parametr"
+
 #: web/pages/resources/index-page.tsx:37
 msgid "Add resource"
 msgstr "Dodaj zasób"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:68
+msgid "Add type"
+msgstr "Dodaj typ"
 
 #: web/pages/admin/users/index-page.tsx:24
 msgid "Add user"
@@ -38,6 +75,14 @@ msgstr "Dodaj użytkownika"
 #: web/pages/entries/operation-texts.ts:6
 msgid "Added"
 msgstr "Dodano"
+
+#: web/components/form/form-tags.tsx:65
+msgid "Added {list}"
+msgstr "Dodano {list}"
+
+#: web/components/form/form-tags.tsx:62
+msgid "Added {tag}"
+msgstr "Dodano {tag}"
 
 #: web/components/department-filter.tsx:24
 msgid "All departments"
@@ -69,7 +114,7 @@ msgstr "Wróć do listy"
 msgid "Back to the user"
 msgstr "Wróć do użytkownika"
 
-#: web/pages/admin/departments/form.tsx:30
+#: web/pages/admin/departments/form.tsx:60
 #: web/pages/admin/users/form.tsx:35
 #: web/pages/resources/delete-button.tsx:38
 #: web/pages/resources/edit-page.tsx:67
@@ -96,7 +141,8 @@ msgstr "Zmiana ilości"
 msgid "Close"
 msgstr "Zamknij"
 
-#: web/pages/admin/departments/form.tsx:26
+#: web/pages/admin/departments/definitions/type-field.tsx:30
+#: web/pages/admin/departments/form.tsx:53
 #: web/pages/admin/departments/index-page.tsx:32
 #: web/pages/admin/departments/show-page.tsx:29
 #: web/pages/resources/index-page.tsx:50
@@ -178,7 +224,7 @@ msgstr "Nie udało się przygotować nowego zasobu"
 msgid "Could not prepare a new user"
 msgstr "Nie udało się przygotować nowego użytkownika"
 
-#: web/pages/admin/departments/form.tsx:25
+#: web/pages/admin/departments/form.tsx:52
 msgid "Could not save the department"
 msgstr "Nie udało się zapisać departamentu"
 
@@ -228,10 +274,16 @@ msgstr "Departament"
 msgid "Departments"
 msgstr "Departamenty"
 
+#: web/pages/admin/departments/definitions/param-field.tsx:38
+#: web/pages/admin/departments/definitions/type-field.tsx:32
 #: web/pages/resources/description-field.tsx:7
 #: web/pages/resources/show-page.tsx:68
 msgid "Description"
 msgstr "Opis"
+
+#: web/pages/admin/departments/definitions/param-field.tsx:43
+msgid "Disabled values"
+msgstr "Wyłączone wartości"
 
 #: web/components/edit-cell.tsx:9
 #: web/pages/admin/departments/show-page.tsx:38
@@ -248,10 +300,22 @@ msgstr "Edycja departamentu"
 msgid "Edit user"
 msgstr "Edycja użytkownika"
 
+#: web/pages/admin/departments/form.tsx:83
+msgid "Enter again"
+msgstr "Wprowadź ponownie"
+
+#: web/pages/admin/departments/definitions/param-field.tsx:42
+msgid "Enter or ; adds a value"
+msgstr "Enter lub ; dodaje wartość"
+
 #: web/pages/entries/entry-history.tsx:28
 #: web/pages/layout/nav-menu.tsx:16
 msgid "History"
 msgstr "Historia"
+
+#: web/pages/admin/departments/definitions/required-field.tsx:18
+msgid "In the order of the code of a resource"
+msgstr "W kolejności z kodu zasobu"
 
 #: web/pages/login-page.tsx:38
 msgid "Incorrect username or password"
@@ -275,6 +339,10 @@ msgstr "Zaloguj się"
 msgid "Log out"
 msgstr "Wyloguj"
 
+#: web/pages/admin/departments/definitions/param-field.tsx:39
+msgid "Longest value"
+msgstr "Najdłuższa wartość"
+
 #: web/pages/entries/operation-texts.ts:11
 msgid "Marked as obsolete"
 msgstr "Wycofano"
@@ -284,11 +352,21 @@ msgstr "Wycofano"
 msgid "Menu"
 msgstr "Menu"
 
+#: web/pages/admin/departments/definitions/required-field.tsx:37
+msgid "Move parameter {position} down"
+msgstr "Przesuń parametr {position} w dół"
+
+#: web/pages/admin/departments/definitions/required-field.tsx:36
+msgid "Move parameter {position} up"
+msgstr "Przesuń parametr {position} w górę"
+
 #: web/pages/entries/entry-history.tsx:27
 msgid "My history"
 msgstr "Moja historia"
 
-#: web/pages/admin/departments/form.tsx:27
+#: web/pages/admin/departments/definitions/param-field.tsx:37
+#: web/pages/admin/departments/definitions/type-field.tsx:31
+#: web/pages/admin/departments/form.tsx:54
 #: web/pages/admin/departments/index-page.tsx:33
 #: web/pages/admin/departments/show-page.tsx:33
 msgid "Name"
@@ -298,6 +376,10 @@ msgstr "Nazwa"
 msgid "New department"
 msgstr "Nowy departament"
 
+#: web/pages/admin/departments/definitions/definitions-field.tsx:83
+msgid "New parameter"
+msgstr "Nowy parametr"
+
 #: web/components/password-form.tsx:42
 msgid "New password"
 msgstr "Nowe hasło"
@@ -305,6 +387,10 @@ msgstr "Nowe hasło"
 #: web/pages/resources/draft-page.tsx:49
 msgid "New resource"
 msgstr "Nowy zasób"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:70
+msgid "New type"
+msgstr "Nowy typ"
 
 #: web/pages/admin/users/draft-page.tsx:31
 msgid "New user"
@@ -320,9 +406,26 @@ msgstr "Następna strona"
 msgid "No department"
 msgstr "Brak departamentu"
 
+#: web/pages/admin/departments/definitions/definitions-field.tsx:81
+#: web/pages/admin/departments/definitions/required-field.tsx:21
+msgid "No parameters"
+msgstr "Brak parametrów"
+
 #: web/components/resource-list.tsx:66
 msgid "No records"
 msgstr "Brak rekordów"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:68
+msgid "No resource types"
+msgstr "Brak typów zasobów"
+
+#: web/pages/admin/departments/definitions/param-field.tsx:43
+msgid "Not allowed for new resources"
+msgstr "Niedozwolone dla nowych zasobów"
+
+#: web/pages/admin/departments/definitions/param-field.tsx:39
+msgid "Number of characters"
+msgstr "Liczba znaków"
 
 #: web/pages/resources/status-texts.ts:7
 msgid "Obsolete"
@@ -337,10 +440,23 @@ msgstr "Dodawać i pobierać można tylko aktywny zasób"
 msgid "Only an active resource can be added and taken, only an obsolete one can be deleted"
 msgstr "Dodawać i pobierać można tylko aktywny zasób, a usunąć tylko wycofany"
 
+#: web/pages/admin/departments/definitions/param-field.tsx:41
+msgid "Only values from the list"
+msgstr "Tylko wartości z listy"
+
 #: web/pages/entries/entry-list.tsx:38
 #: web/pages/entries/filters.tsx:28
 msgid "Operation"
 msgstr "Operacja"
+
+#: web/pages/admin/departments/definitions/required-field.tsx:30
+msgid "Parameter {position}"
+msgstr "Parametr {position}"
+
+#. placeholder {0}: params.length
+#: web/pages/admin/departments/definitions/definitions-field.tsx:63
+msgid "Parameters ({0})"
+msgstr "Parametry ({0})"
 
 #: web/pages/admin/users/form.tsx:45
 #: web/pages/login-page.tsx:26
@@ -351,9 +467,33 @@ msgstr "Hasło"
 msgid "Previous page"
 msgstr "Poprzednia strona"
 
+#: web/components/form/form-tags.tsx:61
+msgid "Remove {tag}"
+msgstr "Usuń {tag}"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:83
+msgid "Remove parameter"
+msgstr "Usuń parametr"
+
+#: web/pages/admin/departments/definitions/required-field.tsx:38
+msgid "Remove parameter {position}"
+msgstr "Usuń parametr {position}"
+
+#: web/pages/admin/departments/definitions/definitions-field.tsx:70
+msgid "Remove type"
+msgstr "Usuń typ"
+
+#: web/components/form/form-tags.tsx:67
+msgid "Removed {tag}"
+msgstr "Usunięto {tag}"
+
 #: web/components/password-form.tsx:43
 msgid "Repeat the new password"
 msgstr "Powtórz nowe hasło"
+
+#: web/pages/admin/departments/definitions/required-field.tsx:17
+msgid "Required parameters"
+msgstr "Wymagane parametry"
 
 #: web/pages/entries/entry-list.tsx:40
 msgid "Resource"
@@ -363,6 +503,11 @@ msgstr "Zasób"
 #: web/pages/entries/filters.tsx:19
 msgid "Resource or user"
 msgstr "Zasób lub użytkownik"
+
+#. placeholder {0}: types.length
+#: web/pages/admin/departments/definitions/definitions-field.tsx:62
+msgid "Resource types ({0})"
+msgstr "Typy zasobów ({0})"
 
 #: web/pages/layout/nav-menu.tsx:15
 #: web/pages/resources/index-page.tsx:24
@@ -376,7 +521,7 @@ msgid "Role"
 msgstr "Rola"
 
 #: web/components/password-form.tsx:44
-#: web/pages/admin/departments/form.tsx:29
+#: web/pages/admin/departments/form.tsx:59
 #: web/pages/admin/users/form.tsx:34
 #: web/pages/resources/edit-page.tsx:66
 #: web/pages/resources/form.tsx:78
@@ -387,6 +532,10 @@ msgstr "Zapisz"
 msgid "Select a department"
 msgstr "Wybierz departament"
 
+#: web/pages/admin/departments/definitions/required-field.tsx:31
+msgid "Select a parameter"
+msgstr "Wybierz parametr"
+
 #: web/pages/resources/type-fields.tsx:53
 msgid "Select a type"
 msgstr "Wybierz typ"
@@ -395,9 +544,17 @@ msgstr "Wybierz typ"
 msgid "Select a value"
 msgstr "Wybierz wartość"
 
+#: web/components/form/form-tags.tsx:68
+msgid "Selected {tag}. Press Delete to remove it"
+msgstr "Wybrano {tag}. Naciśnij Delete, aby usunąć"
+
 #: web/pages/resources/operation-form.tsx:18
 msgid "Set"
 msgstr "Ustaw"
+
+#: web/pages/admin/departments/definitions/type-field.tsx:34
+msgid "Smallest amount"
+msgstr "Najmniejsza ilość"
 
 #: web/pages/resources/edit-page.tsx:60
 #: web/pages/resources/index-page.tsx:53
@@ -417,9 +574,17 @@ msgstr "Pobrano"
 msgid "The code of the resource would be too long: use shorter values"
 msgstr "Kod zasobu byłby za długi: użyj krótszych wartości"
 
+#: web/components/form/_field-value/native-error.ts:24
+msgid "The highest allowed value is {max}"
+msgstr "Największa dozwolona wartość to {max}"
+
 #: web/libs/validators.ts:26
 msgid "The highest value is {max}"
 msgstr "Największa wartość to {max}"
+
+#: web/components/form/_field-value/native-error.ts:23
+msgid "The lowest allowed value is {min}"
+msgstr "Najmniejsza dozwolona wartość to {min}"
 
 #: web/components/password-form.tsx:54
 msgid "The password has been changed"
@@ -428,6 +593,10 @@ msgstr "Hasło zostało zmienione"
 #: web/components/password-form.tsx:16
 msgid "The passwords are different"
 msgstr "Hasła są różne"
+
+#: web/pages/admin/departments/form.tsx:82
+msgid "The saved resource types and parameters can not be read. They stay as they are until you enter them again."
+msgstr "Nie można odczytać zapisanych typów zasobów i parametrów. Pozostaną bez zmian, dopóki nie wprowadzisz ich ponownie."
 
 #: web/pages/resources/operation-form.tsx:76
 msgid "There is not enough of this resource"
@@ -453,6 +622,15 @@ msgstr "Ten departament nie ma typów zasobów"
 msgid "This is not your current password"
 msgstr "To nie jest Twoje obecne hasło"
 
+#: web/pages/admin/departments/definitions/rule-texts.ts:14
+msgid "This name is reserved"
+msgstr "Ta nazwa jest zastrzeżona"
+
+#: web/pages/admin/departments/definitions/rule-texts.ts:12
+msgid "This number is out of range"
+msgstr "Ta liczba jest poza zakresem"
+
+#: web/pages/admin/departments/definitions/rule-texts.ts:16
 #: web/pages/resources/rule-texts.ts:9
 msgid "This parameter is not defined in the department"
 msgstr "Ten parametr nie jest zdefiniowany w departamencie"
@@ -461,20 +639,35 @@ msgstr "Ten parametr nie jest zdefiniowany w departamencie"
 msgid "This type does not have this parameter"
 msgstr "Ten typ nie ma takiego parametru"
 
+#: web/pages/admin/departments/definitions/rule-texts.ts:11
+msgid "This value has characters that are not allowed"
+msgstr "Ta wartość zawiera niedozwolone znaki"
+
 #: web/pages/resources/rule-texts.ts:10
 msgid "This value is disabled"
 msgstr "Ta wartość jest wyłączona"
+
+#: web/components/form/_field-value/native-error.ts:25
+msgid "This value is not correct"
+msgstr "Ta wartość jest niepoprawna"
 
 #: web/pages/resources/rule-texts.ts:11
 msgid "This value is not on the list"
 msgstr "Tej wartości nie ma na liście"
 
+#: web/pages/admin/departments/definitions/rule-texts.ts:13
+msgid "This value is repeated"
+msgstr "Ta wartość się powtarza"
+
+#: web/components/form/_field-value/native-error.ts:22
 #: web/libs/validators.ts:18
+#: web/pages/admin/departments/definitions/rule-texts.ts:9
 #: web/pages/resources/rule-texts.ts:7
 msgid "This value is required"
 msgstr "Ta wartość jest wymagana"
 
 #: web/libs/validators.ts:22
+#: web/pages/admin/departments/definitions/rule-texts.ts:10
 #: web/pages/resources/rule-texts.ts:12
 msgid "This value is too long"
 msgstr "Ta wartość jest za długa"
@@ -491,6 +684,14 @@ msgstr "Spróbuj ponownie"
 msgid "Type"
 msgstr "Typ"
 
+#: web/pages/admin/departments/definitions/type-field.tsx:33
+msgid "Unit"
+msgstr "Jednostka"
+
+#: web/pages/admin/departments/definitions/type-field.tsx:36
+msgid "Used up, not returned"
+msgstr "Zużywany, nie zwracany"
+
 #: web/pages/entries/entry-list.tsx:42
 msgid "User"
 msgstr "Użytkownik"
@@ -506,6 +707,10 @@ msgstr "Nazwa użytkownika"
 #: web/pages/layout/nav-menu.tsx:18
 msgid "Users"
 msgstr "Użytkownicy"
+
+#: web/pages/admin/departments/definitions/param-field.tsx:42
+msgid "Values"
+msgstr "Wartości"
 
 #: web/pages/resources/delete-button.tsx:37
 msgid "Yes, delete"

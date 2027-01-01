@@ -9,6 +9,17 @@ const isInput = (element: Element): element is InputElement =>
 
 const nameOf = (element: Element) => (element as InputElement).name
 
+// A plain input that is disabled, or is in a plain disabled fieldset, has no value, like in the browser.
+// For the components of this folder disabled is only a matter of the look: they are always read and checked.
+function isLeftOut(element: Element, entries: FormFieldEntries): boolean {
+  if (entries.has(element)) return false
+  if ((element as InputElement).disabled) return true
+  for (let fieldset = element.closest("fieldset"); fieldset; fieldset = fieldset.parentElement?.closest("fieldset")) {
+    if (fieldset.disabled && !entries.has(fieldset)) return true
+  }
+  return false
+}
+
 // Object from the inputs of a form or of a group. The names in the object do not have the prefix of the group.
 export function readValues(container: HTMLFormElement | HTMLFieldSetElement, entries: FormFieldEntries, prefix = ""): object {
   const values = {}
@@ -18,7 +29,7 @@ export function readValues(container: HTMLFormElement | HTMLFieldSetElement, ent
     // already read by the group
     if (group?.contains(element)) continue
     const entry = entries.get(element)
-    if (!(entry || isInput(element)) || !nameOf(element) || element.matches(":disabled")) continue
+    if (!(entry || isInput(element)) || !nameOf(element) || isLeftOut(element, entries)) continue
     if (entry && element instanceof HTMLFieldSetElement) group = element
 
     const name = nameOf(element)
@@ -47,17 +58,32 @@ function readPlain(element: InputElement): unknown {
   return element.value
 }
 
-// Errors of the groups, the inner ones first. A group with an error inside is not checked: its value would be wrong too.
-export function validateGroups(form: HTMLFormElement, entries: FormFieldEntries): FormErrors {
+// Errors that the browser does not find: of the groups and of disabled inputs, the inner ones first. A group with an error inside is not checked: its value would be wrong too.
+export function validateEntries(form: HTMLFormElement, entries: FormFieldEntries): FormErrors {
   const errors: FormErrors = {}
   for (const element of Array.from(form.elements).reverse()) {
     const validate = entries.get(element)?.validate
-    if (!validate || element.matches(":disabled")) continue
+    if (!validate) continue
     if (Object.keys(errors).some((name) => isWithin(name, nameOf(element)))) continue
     Object.assign(errors, validate())
   }
   return errors
 }
+
+// Is everything inside correct now, also the groups. Inner ones first: validate of a group gets only correct values.
+export const isContentCorrect = (group: HTMLFieldSetElement, entries: FormFieldEntries) =>
+  Array.from(group.elements).reverse().every((element) => {
+    const entry = entries.get(element)
+    return entry ? entry.isCorrect() : (element as InputElement).validity.valid
+  })
+
+// Calls onChange of what still waits, before the form is sent. Inner ones first, like the events.
+export const flushChanges = (form: HTMLFormElement, entries: FormFieldEntries) =>
+  Array.from(form.elements).reverse().forEach((element) => entries.get(element)?.flush())
+
+// Will leaving the element end the waiting of onChange? The control of an anchor is next to it, and a whole array has no focus.
+export const isFocusIn = (element: Element) =>
+  !(element instanceof HTMLFieldSetElement) && !!element.parentElement?.contains(document.activeElement)
 
 const isWithin = (name: string, group: string) => name === group || name.startsWith(`${group}.`)
 

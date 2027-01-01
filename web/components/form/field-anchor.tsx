@@ -1,6 +1,6 @@
 import { ComponentProps, CSSProperties } from "react";
 
-interface FieldAnchorProps extends Omit<ComponentProps<"input">, "type" | "value" | "readOnly" | "disabled"> {
+interface FieldAnchorProps extends Omit<ComponentProps<"input">, "type" | "value" | "readOnly"> {
   isEmpty: boolean
 }
 

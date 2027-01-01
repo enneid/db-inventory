@@ -7,7 +7,7 @@ Inventory of materials and tools for the departments of a company: who has what,
 
 ## What it does
 
-- **Departments define their own resources.** Carpentry has wood with a species and size, tailoring has fabric with a material and color. The form and the validation come from these definitions, not from the code.
+- **Departments define their own resources.** Carpentry has wood with a species and size, tailoring has fabric with a material and color. The form and the validation come from these definitions, not from the code. An admin edits them in the browser, on the page of the department.
 - **Stock operations:** add, take and set the amount. Each one is written to the history, with the user and an optional comment.
 - **Resource status:** only an active resource changes its amount, only an obsolete one can be deleted, a locked one allows neither.
 - **Three roles:** admins see everything, supervisors manage their department, users add and take resources and see their own history.
@@ -92,12 +92,13 @@ Parts that were the most interesting to write:
 | CRUD endpoints generated from one definition | `app/routes/__define_crud_router__.py` |
 | Roles and guards, on both sides | `app/roles.py`, `web/libs/roles.ts`, `web/components/guard.tsx` |
 | Resource types defined by data, not code | `config/seed.yml`, `app/services/resource_setup.py` |
+| Editing these definitions: nested forms in tabs | `web/pages/admin/departments/definitions/`, `web/services/definitions-validator.ts`, `app/services/definitions_validator.py` |
 | Fuzzy search in PostgreSQL | `app/libs/fuzzy_search.py` |
 | Login with cookies and refreshing the session | `app/authentication.py`, `web/services/auth-service.ts` |
 | A small form library | `web/components/form/` |
 | Dependency injection in React | `web/registry.ts`, `web/components/crud-scope.tsx` |
 
-The API and the client have some rules in common (roles, validation of resources). They are written twice, in Python and TypeScript, and both test suites run the same cases from `tests/fixtures/`, so a change on only one side fails.
+The API and the client have some rules in common (roles, validation of resources and of their definitions). They are written twice, in Python and TypeScript, and both test suites run the same cases from `tests/fixtures/`, so a change on only one side fails.
 
 ## Working with agents
 

@@ -9,12 +9,18 @@ const SIZES = {
   narrow: { width: 390, height: 844 },
 }
 
+async function openDepartmentEdit(page: Page) {
+  await page.goto("/admin/departments")
+  await page.getByRole("row").filter({ hasText: /carpentry/i }).getByRole("link", { name: "Edit" }).click()
+}
+
 const PAGES: [name: string, open: (page: Page) => Promise<unknown>, ready: string][] = [
   ["resources", (page) => page.goto("/resources"), "CA/SW/CEDAR/2X4"],
   ["resource", (page) => openResource(page, "CA/SW/CEDAR/2X4"), "Change the amount"],
   ["resource-new", (page) => page.goto("/resources/draft"), "Save"],
   ["entries", (page) => page.goto("/entries"), "Total"],
   ["departments", (page) => page.goto("/admin/departments"), "welding"],
+  ["department-edit", openDepartmentEdit, "SW · softwood"],
   ["users", (page) => page.goto("/admin/users"), "Total"],
   ["profile", (page) => page.goto("/profile"), "Save"],
 ]

@@ -7,6 +7,8 @@ Use them in Annotated and not in @field_validator: the scheme for updates (__par
 import re
 from collections.abc import Callable
 
+from pydantic import BaseModel, ValidationError
+
 type TextValidator = Callable[[str], str]
 
 # PostgreSQL does not save NUL. Half of a surrogate pair is correct in JSON ("\ud83d"), but can not be written as UTF-8:
@@ -52,6 +54,19 @@ def max_depth(limit: int) -> Callable[[dict], dict]:
             level = [inner for item in level for inner in (item.values() if isinstance(item, dict) else item) if isinstance(inner, (dict, list))]
             if not level: return value
         raise ValueError(f"can not have more than {limit} levels")
+    return validate
+
+
+def readable_as(scheme: type[BaseModel]) -> Callable[[dict], dict]:
+    """The scheme has to accept the JSON object, which itself stays as it was."""
+    def validate(value: dict) -> dict:
+        try:
+            scheme.model_validate(value)
+        except ValidationError as error:
+            # Only the first problem and without the value. The path has keys from the request, so it can be long.
+            problem = error.errors(include_url=False, include_context=False, include_input=False)[0]
+            raise ValueError(f"{'.'.join(map(str, problem['loc']))[:200]}: {problem['msg']}") from None
+        return value
     return validate
 
 

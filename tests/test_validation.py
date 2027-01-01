@@ -181,6 +181,94 @@ def test_departments(db: Session, world: World, wrong: Body) -> None:
     assert (world.department.name, world.department.code) == ("VAL DEPARTMENT", "VAL")
 
 
+# one department like this would break the list for everybody, or its own definitions
+@pytest.mark.parametrize("wrong", [
+    {"types": None}, {"types": {}}, {"types": [{"code": "SW"}]}, {"types": [{"code": 5, "name": "soft"}]},
+    {"types": [{"code": "SW", "name": "soft", "minimalunit": 1.5}]}, {"parameters": {"species": None}}, {"parameters": {"species": {"values": "A"}}},
+    {"types": [{"code": "SW", "name": HALF}]}, {"parameters": {HALF: {}}}, {"note": "a\0b"}, {"note": float("nan")}, pytest.param({"note": nested(300)}, id="deep"),
+], ids=ascii)
+def test_shape_of_definitions(db: Session, world: World, wrong: Body) -> None:
+    assert send(world, "POST", "/departments/", {"name": "val new", "code": "VAN", "definitions": wrong}).status_code == 422
+    db.rollback()
+    assert send(world, "PUT", f"/departments/{world.department.id}", {"definitions": wrong}).status_code == 422
+    db.rollback()
+    db.refresh(world.department)
+    assert world.department.definitions == DEFINITIONS
+
+
+def test_rules_of_definitions(db: Session, world: World) -> None:
+    """All rules are in tests/services/test_definitions_validator.py."""
+    wrong: Body = {"types": [{"code": "SW", "name": "soft"}, {"code": "sw", "name": "hard", "required": ["ghost"]}]}
+    problems: list[Body] = [{"path": "types.1.code", "rule": "duplicate"}, {"path": "types.1.required.0", "rule": "undefinedParam"}]
+
+    for method, path in (("POST", "/departments/"), ("PUT", f"/departments/{world.department.id}")):
+        response = send(world, method, path, {"name": "val new", "code": "VAN", "definitions": wrong})
+        assert (response.status_code, response.json()) == (422, {"detail": problems})
+        db.rollback()
+    # nothing of the request is saved, the name neither
+    db.refresh(world.department)
+    assert (world.department.name, world.department.definitions) == ("VAL DEPARTMENT", DEFINITIONS)
+    assert db.query(Department).filter(Department.code == "VAN").count() == 0
+
+
+def test_correct_definitions_are_saved_with_a_new_department(world: World) -> None:
+    created = world.client.post("/departments/", json={"name": "val new", "code": "VAN", "definitions": DEFINITIONS}).json()
+
+    assert created["definitions"] == DEFINITIONS
+    assert world.client.post("/resources/", json=new_resource(world, department_id=created["id"])).json()["code"] == "VAN/SW/X"
+
+
+def test_resources_stay_after_their_type_is_removed(db: Session, world: World) -> None:
+    resource_id: int = world.client.post("/resources/", json=new_resource(world)).json()["id"]
+    before = world.client.get(f"/resources/{resource_id}").json()
+
+    assert world.client.put(f"/departments/{world.department.id}", json={"definitions": {}}).status_code == 200
+    db.expire_all()
+    assert world.client.get(f"/resources/{resource_id}").json() == before
+
+
+def test_wrong_definitions_are_named_without_the_value(world: World) -> None:
+    response = world.client.put(f"/departments/{world.department.id}", json={"definitions": {"types": [{"code": ["private"], "name": "soft"}]}})
+
+    assert response.json()["detail"][0]["msg"] == "Value error, types.0.code: Input should be a valid string"
+    assert "private" not in response.text
+
+
+def test_definitions_are_saved_as_they_were_sent(world: World) -> None:
+    sent: Body = {"types": [{"code": "sw", "name": "soft"}], "parameters": {"species": {"values": ["cedar"]}}}
+    path: str = f"/departments/{world.department.id}"
+
+    assert world.client.put(path, json={"definitions": sent}).json()["definitions"] == sent
+    assert world.client.get(f"{path}/definitions").json()["parameters"]["species"]["values"] == ["CEDAR"]
+
+
+def test_department_with_old_wrong_definitions_can_be_read_and_renamed(db: Session, world: World) -> None:
+    world.department.definitions = {"types": [{"code": "SW"}]}
+    db.commit()
+
+    assert world.client.get("/departments/").status_code == 200
+    assert world.client.put(f"/departments/{world.department.id}", json={"name": "val renamed"}).json()["name"] == "VAL RENAMED"
+
+
+@pytest.mark.parametrize("unreadable", [{"types": [{"code": "SW"}]}, {"types": None}, {"parameters": []}, ["types"]])
+def test_unreadable_definitions_are_a_conflict(db: Session, world: World, unreadable: object) -> None:
+    """Not a 500: the client shows a message about it, and lets enter them again."""
+    world.department.definitions = unreadable
+    db.commit()
+
+    assert world.client.get(f"/departments/{world.department.id}/definitions").status_code == 409
+    assert world.client.post("/resources/", json=new_resource(world)).status_code == 409
+
+
+def test_old_types_with_the_same_name_are_all_read(db: Session, world: World) -> None:
+    """The edit form sends back what it got, so a type left out here would be lost."""
+    world.department.definitions = {"types": [{"code": "A", "name": "soft"}, {"code": "B", "name": "soft"}]}
+    db.commit()
+
+    types = world.client.get(f"/departments/{world.department.id}/definitions").json()["types"]
+    assert [type["code"] for type in types] == ["A", "B"]
+
+
 def test_repeated_name_with_brackets_is_whole(world: World) -> None:
     body: Body = {"name": "val (old)", "code": "VAN"}
     assert world.client.post("/departments/", json=body).status_code == 200

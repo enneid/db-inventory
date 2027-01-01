@@ -1,4 +1,5 @@
 from .department import Department, DepartmentBase, DepartmentChange, DepartmentDefinitions
+from .definition_problem import DefinitionProblem, DefinitionRule
 from .resource_type import ResourceType
 from .resource_param import ResourceParam
 from .resource_problem import ResourceProblem, ResourceRule

@@ -1,6 +1,6 @@
 import { NativeSelect } from "@chakra-ui/react";
 import { FormField, InputFieldProps } from "./form-field";
-import { useFieldValue, ValueProps } from "./_use-field-value";
+import { useFieldValue, ValueProps } from "./_field-value";
 
 type SelectValue = string | number
 
@@ -16,23 +16,22 @@ interface FormSelectProps<O extends SelectValue, V> extends InputFieldProps, Val
   placeholder?: string
   // value with onChange, or only defaultValue; null is the empty option
   value?: O | null
-  defaultValue?: O
   // small and without a visible label, for the header; needs a placeholder
   compact?: boolean
 }
 
-export function FormSelect<O extends SelectValue, V = O | null>({ name, options, placeholder, value, defaultValue, transform, validate, onChange, compact, error, ...field }: FormSelectProps<O, V>) {
+export function FormSelect<O extends SelectValue, V = O | null>({ name, options, placeholder, value, defaultValue, parse, transform, validate, onChange, changeOn, compact, error, ...field }: FormSelectProps<O, V>) {
   const first = placeholder ? null : options[0]?.value ?? null
   // the DOM has only strings, so the original value is taken from the options
   const read = (element: HTMLSelectElement) => options.find((option) => String(option.value) === element.value)?.value ?? null
-  const input = useFieldValue({ name, value, initial: defaultValue ?? first, read, transform, validate, onChange, error })
+  const input = useFieldValue({ name, value, initial: first, defaultValue, parse, read, transform, validate, onChange, changeOn, error })
   return (
     <FormField {...field} compact={compact} error={input.error}>
       <NativeSelect.Root size={compact ? "xs" : undefined}>
         <NativeSelect.Field
           {...input.inputProps}
-          value={value === null ? "" : value}
-          defaultValue={defaultValue}
+          value={input.controlledValue === null ? "" : input.controlledValue}
+          defaultValue={input.defaultValue ?? undefined}
           onChange={(event) => input.change(read(event.target))}
         >
           {placeholder && <option value="">{placeholder}</option>}

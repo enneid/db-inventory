@@ -9,6 +9,8 @@ export interface FormFieldProps {
   error?: MessageDescriptor
   help?: ReactNode
   required?: boolean
+  // Only the user can not change it: the value is in the form and is checked as always. What is not to be checked has no required.
+  disabled?: boolean
   // the label is only for screen readers
   compact?: boolean
   // the input
@@ -19,9 +21,9 @@ export interface FormFieldProps {
 export type InputFieldProps = Omit<FormFieldProps, "children" | "compact"> & { name: string }
 
 // label, input, help and validation error
-export function FormField({ label, error, help, required, compact, children }: FormFieldProps) {
+export function FormField({ label, error, help, required, disabled, compact, children }: FormFieldProps) {
   return (
-    <Field.Root required={required} invalid={!!error}>
+    <Field.Root required={required} disabled={disabled} invalid={!!error}>
       {compact ? <VisuallyHidden asChild><Field.Label>{label}</Field.Label></VisuallyHidden> : <Field.Label>{label}</Field.Label>}
       {children}
       {help && <Field.HelperText>{help}</Field.HelperText>}

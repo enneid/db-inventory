@@ -67,12 +67,14 @@ describe('value', () => {
     expect(onSubmit).toHaveBeenCalledWith({ order: { total: 15 } })
   })
 
-  it('is skipped when the group is disabled', () => {
-    const validate = vi.fn(positive)
-    const { onSubmit } = setupForm(<><FormMoney name="price" disabled validate={validate} /><FormText name="kept" label="Kept" /></>)
+  it('is read and checked also when the group is disabled', () => {
+    const { onSubmit, rerender } = setupForm(<FormMoney name="price" disabled validate={positive} />)
     send()
-    expect(validate).not.toHaveBeenCalled()
-    expect(onSubmit).toHaveBeenCalledWith({ kept: '' })
+    expect(onSubmit).toHaveBeenCalledWith({ price: new Money(5, 'PLN') })
+    rerender(<FormMoney key="other" name="price" amount={0} disabled validate={positive} />)
+    send()
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(screen.getByText('Wrong value')).toBeVisible()
   })
 })
 

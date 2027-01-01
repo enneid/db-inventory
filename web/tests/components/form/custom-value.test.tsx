@@ -61,7 +61,7 @@ it('takes the value from the parent when controlled', () => {
   expect(onSubmit).toHaveBeenCalledWith({ days: [] })
 })
 
-it('works in a group and is skipped when the group is disabled', () => {
+it('works in a group, also in a disabled one', () => {
   const group = (disabled: boolean) => <FormGroup name="work" disabled={disabled}><FormDays name="days" label="Days" defaultValue={[FIRST]} /></FormGroup>
   const { onSubmit, rerender } = setupForm(group(false))
   send()
@@ -69,7 +69,7 @@ it('works in a group and is skipped when the group is disabled', () => {
 
   rerender(group(true))
   send()
-  expect(onSubmit).toHaveBeenLastCalledWith({})
+  expect(onSubmit).toHaveBeenLastCalledWith({ work: { days: [FIRST] } })
 })
 
 it('gives its new value to onChange of the groups around it', () => {

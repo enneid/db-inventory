@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { Form, FormCheckbox, FormNumber, FormSelect, FormText } from 'app-components/form'
+import { Form, FormCheckbox, type FormErrors, FormNumber, FormSelect, FormText } from 'app-components/form'
 import { change, input, OTHER, send, setup, setupForm, toggle, WRONG } from './render-form'
 
 describe('values given to onSubmit', () => {
@@ -187,6 +187,34 @@ describe('validate', () => {
     act(() => input('plain').form.reset())
     expect(screen.queryByText('Wrong value')).toBeNull()
     expect(screen.queryByText('Other error')).toBeNull()
+  })
+})
+
+describe('errors given by the page', () => {
+  const form = (errors: FormErrors | null, onSubmit = vi.fn()) => (
+    <Form errors={errors} onSubmit={onSubmit}><FormText name="a" label="A" /><FormText name="b" label="B" /><button>Send</button></Form>
+  )
+
+  it('are shown under their inputs until these change', () => {
+    const { rerender } = setup(form(null))
+    rerender(form({ a: WRONG, b: OTHER }))
+    expect(screen.getAllByText(/Wrong value|Other error/)).toHaveLength(2)
+    change('a', 'x')
+    expect(screen.queryByText('Wrong value')).toBeNull()
+    expect(screen.getByText('Other error')).toBeVisible()
+  })
+
+  it('are shown above the form when there is no such input', () => {
+    setup(form({ c: WRONG }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong value')
+  })
+
+  it('do not stop the form from being sent again', () => {
+    const onSubmit = vi.fn()
+    setup(form({ a: WRONG }, onSubmit))
+    send()
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(screen.queryByText('Wrong value')).toBeNull()
   })
 })
 
